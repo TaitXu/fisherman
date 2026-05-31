@@ -1,0 +1,712 @@
+[
+    {
+        "name_zh": "河豚",
+        "name_en": "Pufferfish",
+        "description_zh": "它受到威胁时会膨胀。",
+        "description_en": "Inflates when threatened.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/b/ba/Pufferfish.png",
+        "rarity_zh": "80 漂浮型",
+        "rarity_en": "80 floater",
+        "price": 200
+    },
+    {
+        "name_zh": "鳀鱼",
+        "name_en": "Anchovy",
+        "description_zh": "一种海里的小银鱼。",
+        "description_en": "A small silver fish found in the ocean.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/7/79/Anchovy.png",
+        "rarity_zh": "30 猛冲型",
+        "rarity_en": "30 dart",
+        "price": 30
+    },
+    {
+        "name_zh": "金枪鱼",
+        "name_en": "Tuna",
+        "description_zh": "一种住在海里的大型鱼。",
+        "description_en": "A large fish that lives in the ocean.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/c/c5/Tuna.png",
+        "rarity_zh": "70 平滑型",
+        "rarity_en": "70 smooth",
+        "price": 100
+    },
+    {
+        "name_zh": "沙丁鱼",
+        "name_en": "Sardine",
+        "description_zh": "一种常见的海鱼。",
+        "description_en": "A common ocean fish.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/0/04/Sardine.png",
+        "rarity_zh": "30 猛冲型",
+        "rarity_en": "30 dart",
+        "price": 40
+    },
+    {
+        "name_zh": "鲷鱼",
+        "name_en": "Bream",
+        "description_zh": "一种夜间活跃的常见河鱼。",
+        "description_en": "A fairly common river fish that becomes active at night.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/8/82/Bream.png",
+        "rarity_zh": "35 平滑型",
+        "rarity_en": "35 smooth",
+        "price": 45
+    },
+    {
+        "name_zh": "大嘴鲈鱼",
+        "name_en": "Largemouth Bass",
+        "description_zh": "一种住在湖里的受欢迎鱼类。",
+        "description_en": "A popular fish that lives in lakes.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/1/11/Largemouth_Bass.png",
+        "rarity_zh": "50 混合型",
+        "rarity_en": "50 mixed",
+        "price": 100
+    },
+    {
+        "name_zh": "小嘴鲈鱼",
+        "name_en": "Smallmouth Bass",
+        "description_zh": "一种对污染很敏感的淡水鱼。",
+        "description_en": "A freshwater fish that is very sensitive to pollution.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/a/a5/Smallmouth_Bass.png",
+        "rarity_zh": "28 混合型",
+        "rarity_en": "28 mixed",
+        "price": 50
+    },
+    {
+        "name_zh": "虹鳟鱼",
+        "name_en": "Rainbow Trout",
+        "description_zh": "一种身上有彩虹带的淡水鳟鱼。",
+        "description_en": "A freshwater trout with colorful markings.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/1/14/Rainbow_Trout.png",
+        "rarity_zh": "45 混合型",
+        "rarity_en": "45 mixed",
+        "price": 65
+    },
+    {
+        "name_zh": "鲑鱼",
+        "name_en": "Salmon",
+        "description_zh": "它会游到上游产卵。",
+        "description_en": "Swims upstream to lay its eggs.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/e/e0/Salmon.png",
+        "rarity_zh": "50 混合型",
+        "rarity_en": "50 mixed",
+        "price": 75
+    },
+    {
+        "name_zh": "大眼鱼",
+        "name_en": "Walleye",
+        "description_zh": "一种在夜间捕捉的淡水鱼。",
+        "description_en": "A freshwater fish caught at night.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/0/05/Walleye.png",
+        "rarity_zh": "45 平滑型",
+        "rarity_en": "45 smooth",
+        "price": 105
+    },
+    {
+        "name_zh": "河鲈",
+        "name_en": "Perch",
+        "description_zh": "一种冬季淡水鱼。",
+        "description_en": "A freshwater fish of the winter.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/4/43/Perch.png",
+        "rarity_zh": "35 混合型",
+        "rarity_en": "35 dart",
+        "price": 55
+    },
+    {
+        "name_zh": "鲤鱼",
+        "name_en": "Carp",
+        "description_zh": "一种常见的池鱼。",
+        "description_en": "A common pond fish.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/a/a8/Carp.png",
+        "rarity_zh": "15 混合型",
+        "rarity_en": "15 mixed",
+        "price": 30
+    },
+    {
+        "name_zh": "鲶鱼",
+        "name_en": "Catfish",
+        "description_zh": "一种能在小溪里找到的罕见鱼类。",
+        "description_en": "An uncommon fish found in streams.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/9/99/Catfish.png",
+        "rarity_zh": "75 混合型",
+        "rarity_en": "75 mixed",
+        "price": 200
+    },
+    {
+        "name_zh": "狗鱼",
+        "name_en": "Pike",
+        "description_zh": "一种很难捕捉的淡水鱼。",
+        "description_en": "A freshwater fish that's difficult to catch.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/3/31/Pike.png",
+        "rarity_zh": "60 猛冲型",
+        "rarity_en": "60 dart",
+        "price": 100
+    },
+    {
+        "name_zh": "太阳鱼",
+        "name_en": "Sunfish",
+        "description_zh": "一种常见的河鱼。",
+        "description_en": "A common river fish.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/5/56/Sunfish.png",
+        "rarity_zh": "30 混合型",
+        "rarity_en": "30 mixed",
+        "price": 30
+    },
+    {
+        "name_zh": "红鲻鱼",
+        "name_en": "Red Mullet",
+        "description_zh": "从前它们被当做宠物饲养。",
+        "description_en": "Long ago these were kept as pets.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/f/f2/Red_Mullet.png",
+        "rarity_zh": "55 平滑型",
+        "rarity_en": "55 smooth",
+        "price": 75
+    },
+    {
+        "name_zh": "鲱鱼",
+        "name_en": "Herring",
+        "description_zh": "一种常见的海鱼。",
+        "description_en": "A common ocean fish.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/f/f1/Herring.png",
+        "rarity_zh": "25 猛冲型",
+        "rarity_en": "25 dart",
+        "price": 30
+    },
+    {
+        "name_zh": "鳗鱼",
+        "name_en": "Eel",
+        "description_zh": "一种长而滑溜的小鱼。",
+        "description_en": "A long, slippery little fish.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/9/91/Eel.png",
+        "rarity_zh": "70 平滑型",
+        "rarity_en": "70 smooth",
+        "price": 85
+    },
+    {
+        "name_zh": "章鱼",
+        "name_en": "Octopus",
+        "description_zh": "一种神秘聪明的生物。",
+        "description_en": "A mysterious and intelligent creature.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/5/5a/Octopus.png",
+        "rarity_zh": "95 下坠型",
+        "rarity_en": "95 sinker",
+        "price": 150
+    },
+    {
+        "name_zh": "红鲷鱼",
+        "name_en": "Red Snapper",
+        "description_zh": "一种身上是漂亮红色的受欢迎鱼类。",
+        "description_en": "A popular fish with a nice red color.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/d/d3/Red_Snapper.png",
+        "rarity_zh": "40 混合型",
+        "rarity_en": "40 mixed",
+        "price": 50
+    },
+    {
+        "name_zh": "鱿鱼",
+        "name_en": "Squid",
+        "description_zh": "一种可以长得很大的深海生物。",
+        "description_en": "A deep sea creature that can grow to enormous size.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/8/81/Squid.png",
+        "rarity_zh": "75 下坠型",
+        "rarity_en": "75 sinker",
+        "price": 80
+    },
+    {
+        "name_zh": "海参",
+        "name_en": "Sea Cucumber",
+        "description_zh": "一种在海底能找到的黏滑生物。",
+        "description_en": "A slippery, slimy creature found on the ocean floor.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/a/a9/Sea_Cucumber.png",
+        "rarity_zh": "40 下坠型",
+        "rarity_en": "40 sinker",
+        "price": 75
+    },
+    {
+        "name_zh": "大海参",
+        "name_en": "Super Cucumber",
+        "description_zh": "一种稀有紫色品种的海参。",
+        "description_en": "A rare, purple variety of sea cucumber.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/d/d5/Super_Cucumber.png",
+        "rarity_zh": "80 下坠型",
+        "rarity_en": "80 sinker",
+        "price": 250
+    },
+    {
+        "name_zh": "鬼鱼",
+        "name_en": "Ghostfish",
+        "description_zh": "一种在地下湖里能找到的苍白色的盲鱼。",
+        "description_en": "A pale, blind fish found in underground lakes.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/7/72/Ghostfish.png",
+        "rarity_zh": "50 混合型",
+        "rarity_en": "50 mixed",
+        "price": 45
+    },
+    {
+        "name_zh": "石鱼",
+        "name_en": "Stonefish",
+        "description_zh": "一种形状像砖块的奇怪鱼类。",
+        "description_en": "A bizarre fish that's shaped like a brick.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/0/03/Stonefish.png",
+        "rarity_zh": "65 下坠型",
+        "rarity_en": "65 sinker",
+        "price": 300
+    },
+    {
+        "name_zh": "冰柱鱼",
+        "name_en": "Ice Pip",
+        "description_zh": "一种在极寒条件下生长的稀有鱼类。",
+        "description_en": "A rare fish that thrives in extremely cold conditions.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/6/63/Ice_Pip.png",
+        "rarity_zh": "85 猛冲型",
+        "rarity_en": "85 dart",
+        "price": 500
+    },
+    {
+        "name_zh": "岩浆鳗鱼",
+        "name_en": "Lava Eel",
+        "description_zh": "它可以在炽热的岩浆中生存。",
+        "description_en": "It can somehow survive in pools of red-hot lava.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/1/12/Lava_Eel.png",
+        "rarity_zh": "90 混合型",
+        "rarity_en": "90 mixed",
+        "price": 700
+    },
+    {
+        "name_zh": "沙鱼",
+        "name_en": "Sandfish",
+        "description_zh": "它用保护色隐藏自己。",
+        "description_en": "It tries to hide using camouflage.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/b/bb/Sandfish.png",
+        "rarity_zh": "65 混合型",
+        "rarity_en": "65 mixed",
+        "price": 75
+    },
+    {
+        "name_zh": "蝎鲤鱼",
+        "name_en": "Scorpion Carp",
+        "description_zh": "它和普通的鲤鱼很像，但是它有锋利的毒刺。",
+        "description_en": "It's like a regular carp but with a sharp stinger.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/7/76/Scorpion_Carp.png",
+        "rarity_zh": "90 猛冲型",
+        "rarity_en": "90 dart",
+        "price": 150
+    },
+    {
+        "name_zh": "比目鱼",
+        "name_en": "Flounder",
+        "description_zh": "它生活在底部，所以两只眼睛都在它的头顶上。",
+        "description_en": "It lives on the bottom, so both eyes are on top of its head.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/8/85/Flounder.png",
+        "rarity_zh": "50 下坠型",
+        "rarity_en": "50 sinker",
+        "price": 100
+    },
+    {
+        "name_zh": "午夜鲤鱼",
+        "name_en": "Midnight Carp",
+        "description_zh": "这种害羞的鱼只在晚上感到舒适。",
+        "description_en": "This shy fish only feels comfortable at night.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/3/33/Midnight_Carp.png",
+        "rarity_zh": "55 混合型",
+        "rarity_en": "55 mixed",
+        "price": 150
+    },
+    {
+        "name_zh": "鲟鱼",
+        "name_en": "Sturgeon",
+        "description_zh": "古老的生物链底层生物，数量一直在减少。雌性的寿命长达 150 年。",
+        "description_en": "An ancient bottom-feeder with a dwindling population. Females can live up to 150 years.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/4/42/Sturgeon.png",
+        "rarity_zh": "78 混合型",
+        "rarity_en": "78 mixed",
+        "price": 200
+    },
+    {
+        "name_zh": "虎纹鳟鱼",
+        "name_en": "Tiger Trout",
+        "description_zh": "一种不能繁殖后代的稀有杂交鳟鱼。",
+        "description_en": "A rare hybrid trout that cannot bear offspring of its own.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/0/01/Tiger_Trout.png",
+        "rarity_zh": "60 猛冲型",
+        "rarity_en": "60 dart",
+        "price": 150
+    },
+    {
+        "name_zh": "大头鱼",
+        "name_en": "Bullhead",
+        "description_zh": "鲶鱼的近亲，以湖底的多种食物为食。",
+        "description_en": "A relative of the catfish that eats a variety of foods off the lake bottom.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/d/db/Bullhead.png",
+        "rarity_zh": "46 平滑型",
+        "rarity_en": "46 smooth",
+        "price": 75
+    },
+    {
+        "name_zh": "罗非鱼",
+        "name_en": "Tilapia",
+        "description_zh": "一种主要食素、喜爱温水的鱼。",
+        "description_en": "A primarily vegetarian fish that prefers warm water.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/7/73/Tilapia.png",
+        "rarity_zh": "50 混合型",
+        "rarity_en": "50 mixed",
+        "price": 75
+    },
+    {
+        "name_zh": "鲢鱼",
+        "name_en": "Chub",
+        "description_zh": "一种常见的淡水鱼，因贪吃的食性而广为人知。",
+        "description_en": "A common freshwater fish known for its voracious appetite.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/b/bd/Chub.png",
+        "rarity_zh": "35 猛冲型",
+        "rarity_en": "35 dart",
+        "price": 50
+    },
+    {
+        "name_zh": "麻哈脂鲤",
+        "name_en": "Dorado",
+        "description_zh": "凶猛的肉食鱼，有着绚烂的橙色鳞片。",
+        "description_en": "A fierce carnivore with brilliant orange scales.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/1/18/Dorado.png",
+        "rarity_zh": "78 混合型",
+        "rarity_en": "78 mixed",
+        "price": 100
+    },
+    {
+        "name_zh": "青花鱼",
+        "name_en": "Albacore",
+        "description_zh": "喜欢温度的\"交界处\"，即指冷水与温水交界的地方。",
+        "description_en": "Prefers temperature \"edges\" where cool and warm water meet.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/e/e1/Albacore.png",
+        "rarity_zh": "60 混合型",
+        "rarity_en": "60 mixed",
+        "price": 75
+    },
+    {
+        "name_zh": "西鲱",
+        "name_en": "Shad",
+        "description_zh": "结群生活在海里，但会回到河里产卵。",
+        "description_en": "Lives in a school at sea, but returns to the rivers to spawn.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/e/ef/Shad.png",
+        "rarity_zh": "45 平滑型",
+        "rarity_en": "45 smooth",
+        "price": 60
+    },
+    {
+        "name_zh": "蛇齿单线鱼",
+        "name_en": "Lingcod",
+        "description_zh": "可怕的捕食者，会吞下一切可以吃下的东西。",
+        "description_en": "A fearsome predator that will eat almost anything it can cram into its mouth.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/8/87/Lingcod.png",
+        "rarity_zh": "85 混合型",
+        "rarity_en": "85 mixed",
+        "price": 120
+    },
+    {
+        "name_zh": "大比目鱼",
+        "name_en": "Halibut",
+        "description_zh": "形状扁平、居住在大洋底的鱼。",
+        "description_en": "A flat fish that lives on the ocean floor.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/0/02/Halibut.png",
+        "rarity_zh": "50 下坠型",
+        "rarity_en": "50 sinker",
+        "price": 80
+    },
+    {
+        "name_zh": "木跃鱼",
+        "name_en": "Woodskip",
+        "description_zh": "一种十分敏感的鱼，只能在森林深处的水池中生存。",
+        "description_en": "A very sensitive fish that can only live in pools deep in the forest.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/9/97/Woodskip.png",
+        "rarity_zh": "50 混合型",
+        "rarity_en": "50 mixed",
+        "price": 75
+    },
+    {
+        "name_zh": "虚空鲑鱼",
+        "name_en": "Void Salmon",
+        "description_zh": "一条鲑鱼，被虚空力量所扭曲。新鲜的肉是墨黑色的，但当暴露于空气中时很快变成粉红色的了。",
+        "description_en": "A salmon, twisted by void energy. The fresh meat is jet black, but rapidly turns pink when exposed to air.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/a/ad/Void_Salmon.png",
+        "rarity_zh": "80 混合型",
+        "rarity_en": "80 mixed",
+        "price": 150
+    },
+    {
+        "name_zh": "史莱姆鱼",
+        "name_en": "Slimejack",
+        "description_zh": "它身上裹了厚厚一层粘液，拿在手里总是要滑脱！",
+        "description_en": "He's coated in a very thick layer of slime. He keeps slipping out of your hands!",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/3/34/Slimejack.png",
+        "rarity_zh": "55 猛冲型",
+        "rarity_en": "55 dart",
+        "price": 100
+    },
+    {
+        "name_zh": "黄貂鱼",
+        "name_en": "Stingray",
+        "description_zh": "虽然有毒刺，但这种鱼很害羞，喜欢避开人类。",
+        "description_en": "Despite having a toxic stinger, these fish are shy and prefer to avoid humans.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/3/3a/Stingray.png",
+        "rarity_zh": "80 下坠型",
+        "rarity_en": "80 sinker",
+        "price": 180
+    },
+    {
+        "name_zh": "狮子鱼",
+        "name_en": "Lionfish",
+        "description_zh": "好斗的食肉性鱼，有毒刺。",
+        "description_en": "An aggressive, predatory fish with venomous spines.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/b/bb/Lionfish.png",
+        "rarity_zh": "50 平滑型",
+        "rarity_en": "50 smooth",
+        "price": 100
+    },
+    {
+        "name_zh": "蓝铁饼鱼",
+        "name_en": "Blue Discus",
+        "description_zh": "色彩鲜艳的热带鱼，在水族馆很受欢迎。",
+        "description_en": "A brightly colored tropical fish that is popular in aquariums.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/e/ee/Blue_Discus.png",
+        "rarity_zh": "60 猛冲型",
+        "rarity_en": "60 dart",
+        "price": 120
+    },
+    {
+        "name_zh": "虾虎鱼",
+        "name_en": "Goby",
+        "description_zh": "有些虾虎鱼能攀上瀑布。",
+        "description_en": "Some types of Gobies can climb up waterfalls.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/6/67/Goby.png",
+        "rarity_zh": "55 猛冲型",
+        "rarity_en": "55 dart",
+        "price": 150
+    },
+    {
+        "name_zh": "午夜鱿鱼",
+        "name_en": "Midnight Squid",
+        "description_zh": "海洋暮色深处陌生且神秘的居民。",
+        "description_en": "A strange and mysterious denizen of the ocean's twilight depths.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/8/83/Midnight_Squid.png",
+        "rarity_zh": "普通",
+        "rarity_en": "Common",
+        "price": 100
+    },
+    {
+        "name_zh": "幽灵鱼",
+        "name_en": "Spook Fish",
+        "description_zh": "巨大的眼睛可以检测到猎物微弱的侧影。",
+        "description_en": "The huge eyes can detect the faint silhouettes of prey.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/8/8c/Spook_Fish.png",
+        "rarity_zh": "普通",
+        "rarity_en": "Common",
+        "price": 220
+    },
+    {
+        "name_zh": "水滴鱼",
+        "name_en": "Blobfish",
+        "description_zh": "这些古怪的生物漂浮在海底上，吃掉所经之地的任何可食材料。",
+        "description_en": "This odd creature floats above the ocean floor, consuming any edible material in its path.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/7/7f/Blobfish.png",
+        "rarity_zh": "普通",
+        "rarity_en": "Common",
+        "price": 500
+    },
+    {
+        "name_zh": "绯红鱼",
+        "name_en": "Crimsonfish",
+        "description_zh": "它住在深海里但是喜欢在温暖的夏天产卵。",
+        "description_en": "Lives deep in the ocean but likes to lay its eggs in the warm summer water.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/d/dc/Crimsonfish.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 1500
+    },
+    {
+        "name_zh": "鮟鱇鱼",
+        "name_en": "Angler",
+        "description_zh": "它用发光的拟饵来吸引猎物。",
+        "description_en": "Uses a bioluminescent dangler to attract prey.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/b/bf/Angler.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 900
+    },
+    {
+        "name_zh": "传说之鱼",
+        "name_en": "Legend",
+        "description_zh": "万鱼之王！传说它永远不会被抓到。",
+        "description_en": "The king of all fish! They said he'd never be caught.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/1/10/Legend.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 5000
+    },
+    {
+        "name_zh": "冰川鱼",
+        "name_en": "Glacierfish",
+        "description_zh": "会在冰川的底部搭巢。",
+        "description_en": "Builds a nest on the underside of glaciers.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/f/fd/Glacierfish.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 1000
+    },
+    {
+        "name_zh": "变种鲤鱼",
+        "name_en": "Mutant Carp",
+        "description_zh": "下水道中古怪的水让这条鲤鱼变得畸形了。",
+        "description_en": "The strange waters of the sewer turned this carp into a monstrosity.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/c/cb/Mutant_Carp.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 1000
+    },
+    {
+        "name_zh": "绯红鱼之子",
+        "name_en": "Son of Crimsonfish",
+        "description_zh": "它在温暖的夏水中孵化而出，追随父亲的足迹。",
+        "description_en": "He hatched in the warm summer water, and followed in the footsteps of his father.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/1/12/Son_of_Crimsonfish.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 1500
+    },
+    {
+        "name_zh": "雌鮟鱇鱼",
+        "name_en": "Ms. Angler",
+        "description_zh": "它用发光的拟饵来吸引猎物。",
+        "description_en": "Uses a bioluminescent dangler to attract prey.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/b/bb/Ms._Angler.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 900
+    },
+    {
+        "name_zh": "传说之鱼二代",
+        "name_en": "Legend II",
+        "description_zh": "传说之鱼的继任者。",
+        "description_en": "The successor to the original Legend.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/7/7a/Legend_II.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 5000
+    },
+    {
+        "name_zh": "小冰川鱼",
+        "name_en": "Glacierfish Jr.",
+        "description_zh": "冰川鱼有了子嗣……",
+        "description_en": "The original Glacierfish had a son...",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/d/db/Glacierfish_Jr..png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 1000
+    },
+    {
+        "name_zh": "放射性鲤鱼",
+        "name_en": "Radioactive Carp",
+        "description_zh": "在有毒淤泥里待了很多年的鲤鱼。",
+        "description_en": "A carp that spent one too many years in toxic sludge.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/5/57/Radioactive_Carp.png",
+        "rarity_zh": "传说",
+        "rarity_en": "Legendary",
+        "price": 1000
+    },
+    {
+        "name_zh": "龙虾",
+        "name_en": "Lobster",
+        "description_zh": "居住在海中、尾部强壮的大型甲壳纲动物。",
+        "description_en": "A large ocean-dwelling crustacean with a strong tail.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/9/9f/Lobster.png",
+        "rarity_zh": "4%",
+        "rarity_en": "4%",
+        "price": 120
+    },
+    {
+        "name_zh": "蛤",
+        "name_en": "Clam",
+        "description_zh": "有东西曾在这里面住过。",
+        "description_en": "There's a chewy little guy in there...",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/e/ed/Clam.png",
+        "rarity_zh": "9%",
+        "rarity_en": "9%",
+        "price": 50
+    },
+    {
+        "name_zh": "小龙虾",
+        "name_en": "Crayfish",
+        "description_zh": "龙虾的小型淡水亲属。",
+        "description_en": "A small freshwater relative of the lobster.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/5/53/Crayfish.png",
+        "rarity_zh": "21%",
+        "rarity_en": "21%",
+        "price": 75
+    },
+    {
+        "name_zh": "螃蟹",
+        "name_en": "Crab",
+        "description_zh": "长着两个强壮螯的海生甲壳纲生物。",
+        "description_en": "A marine crustacean with two powerful pincers.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/6/63/Crab.png",
+        "rarity_zh": "8%",
+        "rarity_en": "8%",
+        "price": 100
+    },
+    {
+        "name_zh": "鸟蛤",
+        "name_en": "Cockle",
+        "description_zh": "一种常见的咸水蛤。",
+        "description_en": "A common saltwater clam.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/a/ad/Cockle.png",
+        "rarity_zh": "12%",
+        "rarity_en": "12%",
+        "price": 50
+    },
+    {
+        "name_zh": "蚌",
+        "name_en": "Mussel",
+        "description_zh": "结群生活的双壳类生物。",
+        "description_en": "A common bivalve that often lives in clusters.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/a/aa/Mussel.png",
+        "rarity_zh": "10%",
+        "rarity_en": "10%",
+        "price": 30
+    },
+    {
+        "name_zh": "虾",
+        "name_en": "Shrimp",
+        "description_zh": "在海洋地层觅食的清道夫。其肉广为人们喜爱。",
+        "description_en": "A scavenger that feeds off the ocean floor. Widely prized for its meat.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/9/91/Shrimp.png",
+        "rarity_zh": "10%",
+        "rarity_en": "10%",
+        "price": 60
+    },
+    {
+        "name_zh": "蜗牛",
+        "name_en": "Snail",
+        "description_zh": "一种分布很广、居住在螺纹外壳中的软体生物。",
+        "description_en": "A wide-ranging mollusc that lives in a spiral shell.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/d/d2/Snail.png",
+        "rarity_zh": "20%",
+        "rarity_en": "20%",
+        "price": 65
+    },
+    {
+        "name_zh": "玉黍螺",
+        "name_en": "Periwinkle",
+        "description_zh": "一种居住在蓝色贝壳里的小型淡水蜗牛。",
+        "description_en": "A tiny freshwater snail that lives in a blue shell.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/1/1d/Periwinkle.png",
+        "rarity_zh": "21%",
+        "rarity_en": "21%",
+        "price": 20
+    },
+    {
+        "name_zh": "牡蛎",
+        "name_en": "Oyster",
+        "description_zh": "以滤水的方式觅食。在这个过程中，会清除环境中的有毒有害物质。",
+        "description_en": "Constantly filters water to find food. In the process, it removes dangerous toxins from the environment.",
+        "image": "https://stardewvalleywiki.com/mediawiki/images/5/54/Oyster.png",
+        "rarity_zh": "10%",
+        "rarity_en": "10%",
+        "price": 40
+    }
+]

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#8ed9f6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Fisherman" />
+    <title>Fishing Home</title>
+    <link rel="manifest" href="./manifest.webmanifest?v=20260530-prod-sync-36" />
+    <link rel="apple-touch-icon" href="./ui-assets/hud/icon-level-star.png?v=20260530-prod-sync-36" />
+    <link rel="stylesheet" href="./styles.css?v=20260530-prod-sync-36" />
+    <script src="./app.js?v=20260530-prod-sync-36" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <div class="app-stage">
+        <div class="app-stage__viewport">
+          <div class="app-stage__surface">
+    <section class="home-screen">
+      <div class="top-progress">
+        <img
+          class="top-progress__star"
+          src="./ui-assets/hud/icon-level-star.png"
+          alt="等级星星"
+        />
+        <div class="top-progress__content">
+          <div class="progress-bar" aria-label="等级进度">
+            <span class="progress-bar__fill"></span>
+            <div class="top-progress__meta">
+              <span class="top-progress__level">Lv.1</span>
+              <span class="top-progress__exp">0/100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="stats-panel">
+        <div class="stat-row">
+          <img src="./ui-assets/hud/icon-coin.png" alt="金币" />
+          <span class="stat-value">2000</span>
+        </div>
+        <div class="stat-row">
+          <img src="./ui-assets/hud/icon-pond.png" alt="鱼塘" />
+          <span class="stat-value">5/8</span>
+        </div>
+      </aside>
+
+      <nav class="side-nav" aria-label="页面导航">
+        <button class="side-nav__item side-nav__item--map" type="button">
+          <img src="./ui-assets/home/nav-button-map.png" alt="地图" />
+        </button>
+        <button class="side-nav__item side-nav__item--encyclopedia" type="button">
+          <img src="./ui-assets/home/nav-button-encyclopedia.png" alt="图鉴" />
+        </button>
+        <button class="side-nav__item side-nav__item--bag" type="button">
+          <img src="./ui-assets/home/nav-button-bag.png" alt="背包" />
+        </button>
+      </nav>
+
+      <section class="device-bridge" aria-label="硬件联动调试面板">
+        <header class="device-bridge__header">
+          <div>
+            <p class="device-bridge__eyebrow">手机网页 App / 云同步</p>
+            <h2 class="device-bridge__title">Cloud Fishing Link</h2>
+          </div>
+          <span class="device-bridge__status" data-status="offline">未连接</span>
+        </header>
+        <div class="device-bridge__summary">
+          <span class="device-bridge__board">测试板：ESP32-C3 Pro</span>
+          <span class="device-bridge__target">目标板：ESP32S3Touch</span>
+        </div>
+        <label class="device-bridge__field">
+          <span>云端 API 地址</span>
+          <input
+            class="device-bridge__url"
+            type="text"
+            value=""
+            placeholder="自动识别当前主机地址"
+            spellcheck="false"
+          />
+        </label>
+        <div class="device-bridge__identity">
+          <label class="device-bridge__field">
+            <span>玩家 ID</span>
+            <input
+              class="device-bridge__player-id"
+              type="text"
+              value="player-demo-001"
+              placeholder="player-demo-001"
+              spellcheck="false"
+            />
+          </label>
+          <label class="device-bridge__field">
+            <span>设备 ID</span>
+            <input
+              class="device-bridge__device-id"
+              type="text"
+              value="esp32c3-demo-001"
+              placeholder="esp32c3-demo-001"
+              spellcheck="false"
+            />
+          </label>
+        </div>
+        <div class="device-bridge__actions">
+          <button class="device-bridge__button device-bridge__button--connect" type="button">连接云端</button>
+          <button class="device-bridge__button device-bridge__button--simulate" type="button">模拟云端钓鱼事件</button>
+        </div>
+        <div class="device-bridge__metrics">
+          <span class="device-bridge__metric device-bridge__metric--device-id">设备：等待绑定</span>
+          <span class="device-bridge__metric device-bridge__metric--sync">最近同步：未开始</span>
+        </div>
+        <p class="device-bridge__event" aria-live="polite">等待硬件连上外部 WiFi，再通过云端把鱼、金币和等级同步到手机。</p>
+        <details class="device-bridge__protocol">
+          <summary>查看联调协议</summary>
+          <pre class="device-bridge__protocol-text"></pre>
+        </details>
+      </section>
+
+      <button class="fishing-rod-button" type="button" aria-label="打开鱼竿与硬件资料">
+        <img class="fishing-rod-button__image" src="./ui-assets/tools/tool-fishing-rod.png" alt="鱼竿" />
+      </button>
+
+      <section class="aquarium-area">
+        <div class="fish-layer" aria-label="鱼塘中的鱼"></div>
+        <div class="empty-water" aria-hidden="true">
+          <div class="water-current water-current--back"></div>
+          <div class="water-current water-current--front"></div>
+          <span class="bubble bubble--1"></span>
+          <span class="bubble bubble--2"></span>
+          <span class="bubble bubble--3"></span>
+          <span class="bubble bubble--4"></span>
+          <span class="bubble bubble--5"></span>
+          <span class="bubble bubble--6"></span>
+          <span class="bubble bubble--7"></span>
+          <span class="bubble bubble--8"></span>
+          <span class="bubble bubble--9"></span>
+          <span class="bubble bubble--10"></span>
+        </div>
+      </section>
+
+      <div class="bottom-decor" aria-hidden="true">
+        <img class="decor-weed decor-weed--left-a" src="./public-home-decor/weed-left.png" alt="" />
+        <img class="decor-weed decor-weed--left-b" src="./public-home-decor/weed-right.png" alt="" />
+        <img class="decor-weed decor-weed--center" src="./public-home-decor/weed-center.png" alt="" />
+        <img class="decor-weed decor-weed--right-a" src="./public-home-decor/weed-right.png" alt="" />
+        <img class="decor-weed decor-weed--right-b" src="./public-home-decor/weed-left.png" alt="" />
+        <img class="decor-reef decor-reef--left" src="./public-home-decor/reef-left.png" alt="" />
+        <img class="decor-reef decor-reef--right" src="./public-home-decor/reef-right.png" alt="" />
+      </div>
+
+      <div class="fish-detail" aria-hidden="true">
+        <button class="fish-detail__backdrop" type="button" aria-label="关闭鱼详情"></button>
+        <article class="fish-detail__card" role="dialog" aria-modal="true" aria-label="鱼详情">
+          <img class="fish-detail__paper" src="./ui-assets/encyclopedia/fish-detail-modal.png" alt="" />
+          <button class="fish-detail__close" type="button" aria-label="关闭鱼详情">×</button>
+          <div class="fish-detail__content">
+            <header class="fish-detail__header">
+              <img class="fish-detail__icon" src="" alt="" />
+              <h2 class="fish-detail__name"></h2>
+            </header>
+            <p class="fish-detail__description"></p>
+            <dl class="fish-detail__meta">
+              <div>
+                <dt>价值</dt>
+                <dd class="fish-detail__price"></dd>
+              </div>
+              <div>
+                <dt>习性</dt>
+                <dd class="fish-detail__rarity"></dd>
+              </div>
+              <div>
+                <dt>地点</dt>
+                <dd class="fish-detail__location"></dd>
+              </div>
+              <div>
+                <dt>时间</dt>
+                <dd class="fish-detail__time"></dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+      </div>
+
+      <div class="sell-layer" aria-hidden="true">
+        <div class="sell-layer__price">
+          <img src="./ui-assets/hud/icon-coin.png" alt="" />
+          <span class="sell-layer__amount">0金</span>
+        </div>
+        <button class="sell-layer__button" type="button">出售</button>
+      </div>
+
+      <div class="encyclopedia-modal" aria-hidden="true">
+        <button class="encyclopedia-modal__backdrop" type="button" aria-label="关闭图鉴"></button>
+        <section class="encyclopedia-modal__book" role="dialog" aria-modal="true" aria-label="鱼类图鉴">
+          <img class="encyclopedia-modal__background" src="./ui-assets/encyclopedia/encyclopedia-background.png" alt="" />
+          <button class="encyclopedia-modal__close" type="button" aria-label="关闭图鉴">×</button>
+          <div class="encyclopedia-modal__grid" aria-label="鱼类图鉴列表"></div>
+          <div class="encyclopedia-modal__info" aria-live="polite">点击鱼查看详情</div>
+          <button class="encyclopedia-modal__page encyclopedia-modal__page--prev" type="button" aria-label="上一页">上一页</button>
+          <button class="encyclopedia-modal__page encyclopedia-modal__page--next" type="button" aria-label="下一页">下一页</button>
+          <span class="encyclopedia-modal__count">1/1</span>
+        </section>
+      </div>
+
+      <div class="map-modal" aria-hidden="true">
+        <button class="map-modal__backdrop" type="button" aria-label="关闭地图"></button>
+        <section class="map-modal__panel" role="dialog" aria-modal="true" aria-label="地图">
+          <button class="map-modal__close" type="button" aria-label="关闭地图">×</button>
+          <div class="map-modal__viewport" aria-label="可滑动地图">
+            <div class="map-modal__canvas">
+              <img class="map-modal__image" src="./ui-assets/map/map-overlay.png" alt="地图" />
+              <div class="map-modal__markers" aria-label="地图标记"></div>
+            </div>
+          </div>
+          <aside class="map-modal__info" aria-live="polite">
+            <strong class="map-modal__location">当前位置：鱼缸报告厅</strong>
+            <span class="map-modal__nearby">附近鱼类：加载中。点击地图上的鱼标记查看详情。</span>
+          </aside>
+        </section>
+      </div>
+
+      <div class="new-entry-modal" aria-hidden="true">
+        <button class="new-entry-modal__backdrop" type="button" aria-label="关闭新图鉴提示"></button>
+        <section class="new-entry-modal__card" role="dialog" aria-modal="true" aria-label="新图鉴解锁">
+          <div class="new-entry-modal__burst" aria-hidden="true"></div>
+          <img class="new-entry-modal__fish" src="" alt="" />
+          <div class="new-entry-modal__name">？？？</div>
+          <div class="new-entry-modal__new">new</div>
+        </section>
+      </div>
+
+      <div class="rod-panel" aria-hidden="true">
+        <section class="rod-panel__card" role="dialog" aria-modal="true" aria-label="个人信息与鱼竿资料">
+          <button class="rod-panel__close" type="button" aria-label="关闭鱼竿资料">×</button>
+          <div class="rod-panel__header">
+            <div class="rod-panel__rod-hero">
+              <div class="rod-panel__rod-copy">
+                <p class="rod-panel__eyebrow">Fisherman / Profile</p>
+                <p class="rod-panel__rod-name">潮火捍</p>
+                <p class="rod-panel__rod-level">初级钓竿</p>
+              </div>
+              <img class="rod-panel__hero-image" src="./ui-assets/tools/rod-set/rod-advanced-river-mech.png" alt="钓竿装置" />
+            </div>
+          </div>
+
+          <div class="rod-panel__body">
+            <section class="rod-panel__section rod-panel__section--identity">
+              <div class="rod-panel__identity-card">
+                <label class="rod-panel__avatar" for="rod-panel-avatar-input" aria-label="上传头像">
+                  <img class="rod-panel__avatar-image" src="./ui-assets/profile/cards/profile-card-hero.png" alt="用户头像" />
+                  <span class="rod-panel__avatar-upload">上传头像</span>
+                </label>
+                <input class="rod-panel__avatar-input" id="rod-panel-avatar-input" type="file" accept="image/*" hidden />
+                <div class="rod-panel__identity-copy">
+                  <div class="rod-panel__identity-headline">
+                    <strong class="rod-panel__identity-name">渔夫阿海</strong>
+                    <span class="rod-panel__identity-badge">在线钓手</span>
+                  </div>
+                  <p class="rod-panel__identity-meta rod-panel__identity-status">海风收藏家 / 今日状态稳定</p>
+                </div>
+                <div class="rod-panel__identity-pixels" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="rod-panel__section rod-panel__section--items">
+              <div class="rod-panel__section-heading">
+                <h3>道具</h3>
+                <span>漂浮在水里，点击查看详情</span>
+              </div>
+              <div class="rod-panel__water-items rod-panel__items" aria-label="道具列表"></div>
+            </section>
+
+            <section class="rod-panel__section rod-panel__section--skills">
+              <div class="rod-panel__section-heading">
+                <h3>技能</h3>
+                <span>放在沙地上，显示当前等级</span>
+              </div>
+              <div class="rod-panel__sand-skills rod-panel__skills" aria-label="技能列表"></div>
+            </section>
+          </div>
+
+          <div class="rod-panel__detail" aria-live="polite" aria-hidden="true">
+            <div class="rod-panel__detail-card">
+              <img class="rod-panel__detail-paper" src="./ui-assets/dialogs/dialog-empty-wide.png" alt="" />
+              <strong class="rod-panel__detail-title">点击道具或技能</strong>
+              <p class="rod-panel__detail-text">这里会显示对应介绍。</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="bag-drawer" aria-hidden="true">
+        <button class="bag-drawer__page bag-drawer__page--prev" type="button" aria-label="上一页"></button>
+        <div class="bag-drawer__slots" aria-label="背包鱼类列表"></div>
+        <button class="bag-drawer__page bag-drawer__page--next" type="button" aria-label="下一页"></button>
+      </div>
+      <div class="drag-ghost" aria-hidden="true"></div>
+    </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
