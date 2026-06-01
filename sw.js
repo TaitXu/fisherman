@@ -1,13 +1,13 @@
-const CACHE_NAME = "fisherman-cloud-app-v12";
+const CACHE_NAME = "fisherman-cloud-app-v16";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./index.html?v=20260530-prod-sync-36",
-  "./styles.css?v=20260530-prod-sync-36",
-  "./app.js?v=20260530-prod-sync-36",
-  "./manifest.webmanifest?v=20260530-prod-sync-36",
+  "./index.html?v=20260601-hud-test-01",
+  "./styles.css?v=20260601-hud-test-01",
+  "./app.js?v=20260601-hud-test-01",
+  "./manifest.webmanifest?v=20260601-hud-test-01",
   "./ui-assets/hud/icon-level-star.png",
-  "./ui-assets/hud/icon-level-star.png?v=20260530-prod-sync-36",
+  "./ui-assets/hud/icon-level-star.png?v=20260601-hud-test-01",
   "./ui-assets/home/home-background-top.png",
   "./ui-assets/home/home-background-bottom.png",
 ];
@@ -32,6 +32,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   const requestUrl = new URL(event.request.url);
+  const isSupabaseRequest = requestUrl.origin === "https://mxlzmvuwuauxyivifkwx.supabase.co";
+  const isApiRequest = requestUrl.origin === self.location.origin && requestUrl.pathname.startsWith("/api/");
+
+  if (isSupabaseRequest || isApiRequest) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
   const isSameOrigin = requestUrl.origin === self.location.origin;
   const isDocumentRequest =
     event.request.mode === "navigate" ||

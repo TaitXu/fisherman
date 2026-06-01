@@ -3,3 +3,10 @@
 node_modules/
 .DS_Store
 .local/
+.pio/
+mock-cloud-server/node_modules/
+supabase/*.env
+supabase/*config*.json
+exports/seaweed-gif-build/*compare.png
+exports/seaweed-natural-compare.png
+exports/seaweed-natural-browser-frames/

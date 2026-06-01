@@ -20,9 +20,9 @@
 
 ## 受影响文件
 
-- [app.js](/Users/Taitspace/Documents/Fisherman/app.js)
-- [styles.css](/Users/Taitspace/Documents/Fisherman/styles.css)
-- [index.html](/Users/Taitspace/Documents/Fisherman/index.html)
+- [app.js](../../app.js)
+- [styles.css](../../styles.css)
+- [index.html](../../index.html)
 
 ## 初始实现方式
 
@@ -33,7 +33,7 @@
 3. 顶部安全区通过 `env(safe-area-inset-top)` 和 `visualViewport.offsetTop` 参与布局
 4. 底部安全区只用于局部面板偏移，没有并入外层舞台物理高度
 
-对应关键代码位于 [app.js](/Users/Taitspace/Documents/Fisherman/app.js:1776)。
+对应关键代码位于 [app.js](../../app.js)。
 
 ## 问题根因
 
@@ -57,8 +57,8 @@
 
 对应改动：
 
-- [app.js](/Users/Taitspace/Documents/Fisherman/app.js:1779)
-- [styles.css](/Users/Taitspace/Documents/Fisherman/styles.css:152)
+- [app.js](../../app.js)
+- [styles.css](../../styles.css)
 
 这轮修复解决了“视口来源不稳定”和“内部舞台底部补色”的问题，但没有真正覆盖到 iPhone WebView 的底部安全区本身，所以手机上仍然会看到底部空白。
 
@@ -123,7 +123,7 @@ rootStyle.setProperty("--app-surface-height", `${surfaceHeight}px`);
 rootStyle.setProperty("--app-shell-height", `${viewportPhysicalHeight}px`);
 ```
 
-对应位置见 [app.js](/Users/Taitspace/Documents/Fisherman/app.js:1785)。
+对应位置见 [app.js](../../app.js)。
 
 ### 3. 保留顶部安全区只影响场景偏移
 
@@ -158,7 +158,7 @@ rootStyle.setProperty("--app-shell-height", `${viewportPhysicalHeight}px`);
 }
 ```
 
-对应位置见 [styles.css](/Users/Taitspace/Documents/Fisherman/styles.css:152)。
+对应位置见 [styles.css](../../styles.css)。
 
 它的作用不是替代安全区修复，而是做第二层视觉兜底：
 

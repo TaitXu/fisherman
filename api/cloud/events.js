@@ -1,5 +1,6 @@
-const { getSession, handleCloudEvent, sanitizeDeviceId, sanitizePlayerId, withStore } = require("../_lib/cloud-store");
+const { sanitizeDeviceId, sanitizePlayerId } = require("../_lib/cloud-store");
 const { readJsonBody, sendJson, setCors } = require("../_lib/http");
+const { handleCloudEventWithSupabase, hasSupabaseCloudConfig } = require("../_lib/supabase-cloud");
 
 module.exports = async (req, res) => {
   setCors(res);
@@ -14,21 +15,24 @@ module.exports = async (req, res) => {
     return;
   }
 
+  if (!hasSupabaseCloudConfig()) {
+    sendJson(res, 500, {
+      ok: false,
+      error: "Supabase cloud env is missing. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY.",
+    });
+    return;
+  }
+
   try {
     const payload = await readJsonBody(req);
     const playerId = sanitizePlayerId(payload.playerId);
     const deviceId = sanitizeDeviceId(payload.deviceId);
-
-    const update = await withStore((store) => {
-      const session = getSession(store, playerId, deviceId);
-      return handleCloudEvent(session, {
-        ...payload,
-        playerId,
-        deviceId,
-      });
+    const result = await handleCloudEventWithSupabase({
+      ...payload,
+      playerId,
+      deviceId,
     });
-
-    sendJson(res, 200, update.result);
+    sendJson(res, 200, result);
   } catch (error) {
     sendJson(res, 500, {
       ok: false,

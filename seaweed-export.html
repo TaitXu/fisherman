@@ -27,6 +27,16 @@
         background: transparent;
       }
 
+      body {
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 36%),
+          linear-gradient(180deg, var(--water-top) 0%, var(--water-fill) 48%, var(--water-bottom) 100%);
+      }
+
+      body.mode-transparent {
+        background: transparent;
+      }
+
       body.mode-water {
         background:
           linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 36%),
@@ -61,34 +71,48 @@
         pointer-events: none;
       }
 
+      .export-weed {
+        animation: weed-sway 4.6s steps(5, end) infinite;
+      }
+
       .export-weed--left-a {
         left: -10px;
         width: 88px;
         bottom: -2px;
+        animation-duration: 5.4s;
+        animation-delay: -1.2s;
       }
 
       .export-weed--left-b {
         left: 64px;
         width: 42px;
         bottom: 24px;
+        animation-duration: 4.1s;
+        animation-delay: -2.4s;
       }
 
       .export-weed--center {
         left: 174px;
         width: 56px;
         bottom: -4px;
+        animation-duration: 4.9s;
+        animation-delay: -0.8s;
       }
 
       .export-weed--right-a {
         right: 72px;
         width: 44px;
         bottom: 18px;
+        animation-duration: 4.3s;
+        animation-delay: -3.1s;
       }
 
       .export-weed--right-b {
         right: -6px;
         width: 92px;
         bottom: -3px;
+        animation-duration: 5.8s;
+        animation-delay: -1.9s;
       }
 
       .export-reef--left {
@@ -101,9 +125,25 @@
         width: 60px;
         bottom: 2px;
       }
+
+      @keyframes weed-sway {
+        0%,
+        100% {
+          transform: rotate(0deg) translateX(0);
+        }
+        25% {
+          transform: rotate(-2.2deg) translateX(-2px);
+        }
+        50% {
+          transform: rotate(1.6deg) translateX(1px);
+        }
+        75% {
+          transform: rotate(3deg) translateX(2px);
+        }
+      }
     </style>
   </head>
-  <body>
+  <body class="mode-water">
     <div class="export-stage" id="stage" aria-hidden="true">
       <img class="export-weed export-weed--left-a" src="./public-home-decor/weed-left.png" alt="" />
       <img class="export-weed export-weed--left-b" src="./public-home-decor/weed-right.png" alt="" />
@@ -115,61 +155,19 @@
     </div>
 
     <script>
-      const KEYFRAMES = [
-        { progress: 0, angle: 0, x: 0 },
-        { progress: 0.25, angle: -2.2, x: -2 },
-        { progress: 0.5, angle: 1.6, x: 1 },
-        { progress: 0.75, angle: 3, x: 2 },
-        { progress: 1, angle: 0, x: 0 },
-      ];
-
-      const WEEDS = [
-        { selector: ".export-weed--left-a", phase: 1.2 / 5.4, angleScale: 1, shiftScale: 1 },
-        { selector: ".export-weed--left-b", phase: 2.4 / 4.1, angleScale: 0.92, shiftScale: 0.9 },
-        { selector: ".export-weed--center", phase: 0.8 / 4.9, angleScale: 1.04, shiftScale: 1 },
-        { selector: ".export-weed--right-a", phase: 3.1 / 4.3, angleScale: 0.96, shiftScale: 0.95 },
-        { selector: ".export-weed--right-b", phase: 1.9 / 5.8, angleScale: 1.08, shiftScale: 1.05 },
-      ].map((config) => ({ ...config, node: document.querySelector(config.selector) }));
-
-      function lerp(a, b, t) {
-        return a + (b - a) * t;
-      }
-
-      function getPose(progress) {
-        const normalized = ((progress % 1) + 1) % 1;
-
-        for (let index = 0; index < KEYFRAMES.length - 1; index += 1) {
-          const from = KEYFRAMES[index];
-          const to = KEYFRAMES[index + 1];
-
-          if (normalized >= from.progress && normalized <= to.progress) {
-            const span = to.progress - from.progress || 1;
-            const t = (normalized - from.progress) / span;
-            return {
-              angle: lerp(from.angle, to.angle, t),
-              x: lerp(from.x, to.x, t),
-            };
-          }
-        }
-
-        return { angle: 0, x: 0 };
-      }
-
       function setExportMode(mode) {
         document.body.classList.toggle("mode-water", mode === "water");
+        document.body.classList.toggle("mode-transparent", mode !== "water");
       }
 
-      function setSeaweedFrame(frame = 0, totalFrames = 24, mode = "transparent") {
-        const baseProgress = totalFrames > 0 ? frame / totalFrames : 0;
-
+      function setSeaweedFrame(frame = 0, totalFrames = 24, mode = "water") {
         setExportMode(mode);
-
-        WEEDS.forEach((weed) => {
-          const pose = getPose(baseProgress + weed.phase);
-          const angle = pose.angle * weed.angleScale;
-          const x = pose.x * weed.shiftScale;
-          weed.node.style.transform = `translateX(${x.toFixed(2)}px) rotate(${angle.toFixed(2)}deg)`;
-        });
+        const stage = document.getElementById("stage");
+        const progress = totalFrames > 1 ? frame / (totalFrames - 1) : 0;
+        stage.style.animation = "none";
+        stage.offsetHeight;
+        stage.style.animation = `hold-frame 9999s linear both`;
+        stage.style.animationDelay = `${-progress * 9999}s`;
       }
 
       window.setSeaweedFrame = setSeaweedFrame;
@@ -178,7 +176,7 @@
         height: 265,
       });
 
-      setSeaweedFrame(0, 24, "transparent");
+      setSeaweedFrame(0, 24, "water");
     </script>
   </body>
 </html>

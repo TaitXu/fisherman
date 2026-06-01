@@ -8,10 +8,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Fisherman" />
     <title>Fishing Home</title>
-    <link rel="manifest" href="./manifest.webmanifest?v=20260530-prod-sync-36" />
-    <link rel="apple-touch-icon" href="./ui-assets/hud/icon-level-star.png?v=20260530-prod-sync-36" />
-    <link rel="stylesheet" href="./styles.css?v=20260530-prod-sync-36" />
-    <script src="./app.js?v=20260530-prod-sync-36" defer></script>
+    <link rel="manifest" href="./manifest.webmanifest?v=20260601-hud-test-01" />
+    <link rel="apple-touch-icon" href="./ui-assets/hud/icon-level-star.png?v=20260601-hud-test-01" />
+    <link rel="stylesheet" href="./styles.css?v=20260601-hud-test-01" />
+    <script src="./app.js?v=20260601-hud-test-01" defer></script>
   </head>
   <body>
     <main class="app-shell">
@@ -39,11 +39,18 @@
       <aside class="stats-panel">
         <div class="stat-row">
           <img src="./ui-assets/hud/icon-coin.png" alt="金币" />
-          <span class="stat-value">2000</span>
+          <div class="stat-value-group">
+            <span class="stat-value">2000</span>
+            <button class="stat-action-button stat-action-button--recharge" type="button">充值 +1000</button>
+          </div>
         </div>
         <div class="stat-row">
           <img src="./ui-assets/hud/icon-pond.png" alt="鱼塘" />
-          <span class="stat-value">5/8</span>
+          <div class="stat-value-group">
+            <span class="stat-value">5/8</span>
+            <button class="hud-test-button hud-test-button--bag-reward" type="button">测动画</button>
+            <button class="hud-test-button hud-test-button--new-entry" type="button">测图鉴</button>
+          </div>
         </div>
       </aside>
 
@@ -58,6 +65,8 @@
           <img src="./ui-assets/home/nav-button-bag.png" alt="背包" />
         </button>
       </nav>
+
+      <button class="hud-test-button hud-test-button--add-fish" type="button">加鱼</button>
 
       <section class="device-bridge" aria-label="硬件联动调试面板">
         <header class="device-bridge__header">
@@ -87,8 +96,8 @@
             <input
               class="device-bridge__player-id"
               type="text"
-              value="player-demo-001"
-              placeholder="player-demo-001"
+              value="player_1"
+              placeholder="player_1"
               spellcheck="false"
             />
           </label>
@@ -124,6 +133,10 @@
 
       <section class="aquarium-area">
         <div class="fish-layer" aria-label="鱼塘中的鱼"></div>
+        <button class="drift-bottle-button" type="button" aria-label="打开漂流瓶海域">
+          <img class="drift-bottle-button__image" src="./ui-assets/drift-bottle.png" alt="漂流瓶" />
+          <span class="drift-bottle-button__badge" aria-live="polite">0</span>
+        </button>
         <div class="empty-water" aria-hidden="true">
           <div class="water-current water-current--back"></div>
           <div class="water-current water-current--front"></div>
@@ -224,10 +237,67 @@
       <div class="new-entry-modal" aria-hidden="true">
         <button class="new-entry-modal__backdrop" type="button" aria-label="关闭新图鉴提示"></button>
         <section class="new-entry-modal__card" role="dialog" aria-modal="true" aria-label="新图鉴解锁">
-          <div class="new-entry-modal__burst" aria-hidden="true"></div>
+          <img class="new-entry-modal__burst" src="./ui-assets/encyclopedia/new-entry-burst.png" alt="" aria-hidden="true" />
           <img class="new-entry-modal__fish" src="" alt="" />
           <div class="new-entry-modal__name">？？？</div>
           <div class="new-entry-modal__new">new</div>
+        </section>
+      </div>
+
+      <div class="catch-reward-overlay" aria-hidden="true">
+        <img class="catch-reward-overlay__fish" src="" alt="" />
+        <div class="catch-reward-overlay__meta" aria-live="polite">
+          <span class="catch-reward-overlay__name"></span>
+          <span class="catch-reward-overlay__count"></span>
+        </div>
+      </div>
+
+      <div class="drift-bottle-modal" aria-hidden="true">
+        <button class="drift-bottle-modal__backdrop" type="button" aria-label="关闭漂流瓶"></button>
+        <section class="drift-bottle-modal__panel" role="dialog" aria-modal="true" aria-label="漂流瓶海域">
+          <button class="drift-bottle-modal__close" type="button" aria-label="关闭漂流瓶">×</button>
+          <div class="drift-bottle-modal__tabs" role="tablist" aria-label="漂流瓶视图">
+            <button class="drift-bottle-modal__tab is-active" type="button" data-tab="throw" role="tab" aria-selected="true">扔一个</button>
+            <button class="drift-bottle-modal__tab" type="button" data-tab="caught" role="tab" aria-selected="false">钓到的</button>
+          </div>
+
+          <div class="drift-bottle-modal__body">
+            <section class="drift-bottle-modal__view drift-bottle-modal__view--throw is-active" data-view="throw" aria-label="写漂流瓶">
+              <div class="drift-bottle-modal__composer">
+                <label class="drift-bottle-modal__field">
+                  <span>署名</span>
+                  <input class="drift-bottle-modal__alias" type="text" maxlength="24" placeholder="例如：海风旅人" />
+                </label>
+                <label class="drift-bottle-modal__field">
+                  <span>内容</span>
+                  <textarea
+                    class="drift-bottle-modal__textarea"
+                    maxlength="160"
+                    placeholder="写下一句问候、愿望、线索，投放到公共海域里。"
+                  ></textarea>
+                </label>
+                <div class="drift-bottle-modal__composer-footer">
+                  <span class="drift-bottle-modal__count">0/160</span>
+                  <button class="drift-bottle-modal__send" type="button">写好并投放</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="drift-bottle-modal__view drift-bottle-modal__view--caught" data-view="caught" aria-label="已钓到的漂流瓶">
+              <div class="drift-bottle-modal__notes-header">
+                <strong>我钓到的漂流瓶</strong>
+                <span class="drift-bottle-modal__notes-total">0 封</span>
+              </div>
+              <div class="drift-bottle-modal__list"></div>
+              <div class="drift-bottle-modal__pagination">
+                <button class="drift-bottle-modal__page drift-bottle-modal__page--prev" type="button" aria-label="上一页">上一页</button>
+                <span class="drift-bottle-modal__page-indicator">1/1</span>
+                <button class="drift-bottle-modal__page drift-bottle-modal__page--next" type="button" aria-label="下一页">下一页</button>
+              </div>
+            </section>
+          </div>
+
+          <p class="drift-bottle-modal__status" aria-live="polite">海面很安静，准备接收新的消息。</p>
         </section>
       </div>
 

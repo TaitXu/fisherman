@@ -5,10 +5,13 @@ const BLOB_PATHNAME = "fisherman/cloud-sync/store.json";
 const LOCAL_STORE_PATH = path.join(process.cwd(), ".local", "cloud-sync-store.json");
 const MAX_EVENT_LOG = 120;
 const MAX_PENDING_CATCHES = 80;
+const MAX_BOTTLE_HISTORY = 200;
 
 const createEmptyStore = () => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   sessions: {},
+  driftBottles: [],
+  playerNotes: {},
 });
 
 const ensureLocalStoreDir = async () => {
@@ -94,8 +97,39 @@ const createSessionKey = (playerId, deviceId) => `${playerId}::${deviceId}`;
 
 const sanitizePlayerId = (value) => String(value || "player-demo-001").trim() || "player-demo-001";
 const sanitizeDeviceId = (value) => String(value || "esp32c3-demo-001").trim() || "esp32c3-demo-001";
+const sanitizeBottleText = (value, maxLength = 120) => String(value || "").replace(/\s+/g, " ").trim().slice(0, maxLength);
+const createBottleId = () => `bottle-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+const ensureStoreShape = (store) => {
+  if (!store || typeof store !== "object") {
+    return createEmptyStore();
+  }
+
+  if (!store.sessions || typeof store.sessions !== "object") {
+    store.sessions = {};
+  }
+  if (!Array.isArray(store.driftBottles)) {
+    store.driftBottles = [];
+  }
+  if (!store.playerNotes || typeof store.playerNotes !== "object") {
+    store.playerNotes = {};
+  }
+  if (!store.schemaVersion || store.schemaVersion < 2) {
+    store.schemaVersion = 2;
+  }
+  return store;
+};
+
+const ensurePlayerNotes = (store, playerId) => {
+  const safePlayerId = sanitizePlayerId(playerId);
+  if (!Array.isArray(store.playerNotes[safePlayerId])) {
+    store.playerNotes[safePlayerId] = [];
+  }
+  return store.playerNotes[safePlayerId];
+};
 
 const getSession = (store, playerId, deviceId) => {
+  ensureStoreShape(store);
   const safePlayerId = sanitizePlayerId(playerId);
   const safeDeviceId = sanitizeDeviceId(deviceId);
   const key = createSessionKey(safePlayerId, safeDeviceId);
@@ -309,11 +343,104 @@ const getSessionSnapshot = (session, afterEventId = 0) => ({
   lastEventId: session.lastEventId,
 });
 
+const createDriftBottle = (store, { playerId, content, alias = "" }) => {
+  ensureStoreShape(store);
+  const safePlayerId = sanitizePlayerId(playerId);
+  const safeContent = sanitizeBottleText(content, 160);
+  const safeAlias = sanitizeBottleText(alias, 24);
+
+  if (!safeContent) {
+    throw new Error("Bottle content is required");
+  }
+
+  const bottle = {
+    id: createBottleId(),
+    content: safeContent,
+    status: "active",
+    seaOwnerId: safePlayerId,
+    createdBy: safePlayerId,
+    authorAlias: safeAlias || "匿名钓手",
+    createdAt: new Date().toISOString(),
+    caughtBy: null,
+    caughtAt: null,
+  };
+
+  store.driftBottles.unshift(bottle);
+  store.driftBottles = store.driftBottles.slice(0, MAX_BOTTLE_HISTORY);
+  return bottle;
+};
+
+const getDriftBottleSnapshot = (store, playerId) => {
+  ensureStoreShape(store);
+  const safePlayerId = sanitizePlayerId(playerId);
+  const notes = ensurePlayerNotes(store, safePlayerId);
+  const seaPool = store.driftBottles.filter((bottle) => bottle.status === "active");
+
+  return {
+    ok: true,
+    seaPool,
+    playerNotes: [...notes].sort((a, b) => String(b.caughtAt).localeCompare(String(a.caughtAt))),
+    playerId: safePlayerId,
+  };
+};
+
+const catchDriftBottle = (store, playerId) => {
+  ensureStoreShape(store);
+  const safePlayerId = sanitizePlayerId(playerId);
+  const notes = ensurePlayerNotes(store, safePlayerId);
+  const foreignBottles = store.driftBottles.filter((bottle) => bottle.status === "active" && bottle.createdBy !== safePlayerId);
+  const availableBottles = foreignBottles.length
+    ? foreignBottles
+    : store.driftBottles.filter((bottle) => bottle.status === "active");
+
+  if (!availableBottles.length) {
+    return {
+      ok: true,
+      caughtBottle: null,
+      playerNotes: [...notes].sort((a, b) => String(b.caughtAt).localeCompare(String(a.caughtAt))),
+      playerId: safePlayerId,
+    };
+  }
+
+  const bottle = availableBottles[Math.floor(Math.random() * availableBottles.length)];
+  bottle.status = "caught";
+  bottle.caughtBy = safePlayerId;
+  bottle.caughtAt = new Date().toISOString();
+
+  const note = {
+    bottleId: bottle.id,
+    content: bottle.content,
+    caughtAt: bottle.caughtAt,
+    authorAlias: bottle.authorAlias,
+    createdBy: bottle.createdBy,
+    seaOwnerId: bottle.seaOwnerId,
+  };
+
+  const existingIndex = notes.findIndex((item) => item.bottleId === bottle.id);
+  if (existingIndex >= 0) {
+    notes[existingIndex] = note;
+  } else {
+    notes.unshift(note);
+  }
+  store.playerNotes[safePlayerId] = notes.slice(0, MAX_BOTTLE_HISTORY);
+
+  return {
+    ok: true,
+    caughtBottle: note,
+    playerNotes: [...store.playerNotes[safePlayerId]].sort((a, b) => String(b.caughtAt).localeCompare(String(a.caughtAt))),
+    playerId: safePlayerId,
+  };
+};
+
 module.exports = {
+  catchDriftBottle,
+  createDriftBottle,
   getSession,
   getSessionSnapshot,
+  getDriftBottleSnapshot,
   handleCloudEvent,
   sanitizeDeviceId,
+  sanitizeBottleText,
   sanitizePlayerId,
   withStore,
 };
