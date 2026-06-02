@@ -1,7 +1,7 @@
 {
   "name": "Fisherman Cloud App",
   "short_name": "Fisherman",
-  "start_url": "./index.html?v=20260530-prod-sync-36",
+  "start_url": "./index.html?v=20260602-sfx-refresh-01",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "background_color": "#c7efff",
@@ -9,12 +9,12 @@
   "description": "Cloud-connected fishing companion for ESP32 devices.",
   "icons": [
     {
-      "src": "./ui-assets/hud/icon-level-star.png",
+      "src": "./ui-assets/encyclopedia/icon-encyclopedia-book.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./ui-assets/hud/icon-level-star.png",
+      "src": "./ui-assets/encyclopedia/icon-encyclopedia-book.png",
       "sizes": "512x512",
       "type": "image/png"
     }

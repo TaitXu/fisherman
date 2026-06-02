@@ -539,6 +539,50 @@ const LONG_PRESS_PROGRESS_DELAY = 200;
 const LONG_PRESS_DURATION = 300;
 const FISH_LOCATIONS = ["深山湖泊", "海边码头", "森林河流", "地下湖", "珊瑚浅滩"];
 const FISH_TIME_WINDOWS = ["上午6:00至晚上7:00", "下午12:00至晚上10:00", "晚上7:00至凌晨2:00", "全天"];
+const ROD_PANEL_BAIT_ITEMS = [
+  {
+    id: "bait",
+    name: "Bait",
+    icon: "./bait/bait_images/Bait.png",
+    detail: "普通鱼饵。咬钩速度加快。价格：120 金。",
+  },
+  {
+    id: "deluxe_bait",
+    name: "Deluxe Bait",
+    icon: "./bait/bait_images/Deluxe_Bait.png",
+    detail: "高价值鱼概率大幅增加。价格：200 金。",
+  },
+  {
+    id: "wild_bait",
+    name: "Wild Bait",
+    icon: "./bait/bait_images/Wild_Bait.png",
+    detail: "钓到鱼的数量乘以 2 到 5。价格：300 金。",
+  },
+  {
+    id: "bubble_gum",
+    name: "Bubble Gum",
+    icon: "./bait/bait_images/Bubble_Gum.png",
+    detail: "漂流瓶概率增加。价格：150 金。",
+  },
+  {
+    id: "compass_bait",
+    name: "Compass Bait",
+    icon: "./bait/bait_images/Compass_Bait.png",
+    detail: "陀螺仪箭头指示大鱼位置。价格：250 金。",
+  },
+  {
+    id: "rocket_bait",
+    name: "Rocket Bait",
+    icon: "./bait/bait_images/Rocket_Bait.png",
+    detail: "抛线单位变成 km，解锁超远距离抛投。价格：220 金。",
+  },
+  {
+    id: "easy_bait",
+    name: "Easy Bait",
+    icon: "./bait/bait_images/Easy_Bait.png",
+    detail: "咬钩更快，挣扎力度大幅减小。价格：350 金。",
+  },
+];
 const FISH_EXPRESSION_BY_MOOD = {
   angry: "./ui-assets/dialogs/dialog-expression-angry.png",
   alert: "./ui-assets/dialogs/dialog-expression-alert.png",
@@ -943,9 +987,9 @@ const applyTextDialogLayout = (moodElement, layout) => {
   moodElement.style.setProperty("--mood-bubble-width", `${layout.width}px`);
   moodElement.style.setProperty("--mood-bubble-height", `${layout.height}px`);
   moodElement.style.setProperty("--mood-padding-top", `${layout.paddingTop}px`);
-  moodElement.style.setProperty("--mood-padding-right", `${layout.paddingRight}px`);
+  moodElement.style.setProperty("--mood-padding-right", `${layout.paddingRight ?? layout.paddingLeft}px`);
   moodElement.style.setProperty("--mood-padding-bottom", `${layout.paddingBottom}px`);
-  moodElement.style.setProperty("--mood-padding-left", `${layout.paddingLeft}px`);
+  moodElement.style.setProperty("--mood-padding-left", `${layout.paddingLeft ?? layout.paddingRight}px`);
 };
 
 const clearTextDialogLayout = (moodElement) => {
@@ -1310,7 +1354,10 @@ const preloadPixelImages = (sources) => {
 const PLAYER_STATE_STORAGE_KEY = "fisherman-player-state-v1";
 const DEVICE_PROTOCOL_VERSION = 1;
 const APP_VERSION = "0.3.0";
-const CLOUD_POLL_INTERVAL_MS = 3500;
+const CLOUD_POLL_INTERVAL_MS = 480;
+const CLOUD_FAST_POLL_INTERVAL_MS = 160;
+const CLOUD_FAST_POLL_WINDOW_MS = 8000;
+const CLOUD_RECONNECT_DELAY_MS = 600;
 const DRIFT_BOTTLE_API_PATH = "/api/drift-bottles";
 const MAX_ROD_LEVEL = 15;
 const EXPERIENCE_GOALS_BY_LEVEL = {
@@ -1506,6 +1553,7 @@ const initFishPond = () => {
   const rechargeButton = document.querySelector(".stat-action-button--recharge");
   const isMobileLikeViewport = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 900;
   const progressFill = document.querySelector(".progress-bar__fill");
+  const progressBar = document.querySelector(".progress-bar");
   const levelValue = document.querySelector(".top-progress__level");
   const expValue = document.querySelector(".top-progress__exp");
   const detailModal = document.querySelector(".fish-detail");
@@ -1514,9 +1562,7 @@ const initFishPond = () => {
   const sellLayer = document.querySelector(".sell-layer");
   const sellAmount = document.querySelector(".sell-layer__amount");
   const sellButton = document.querySelector(".sell-layer__button");
-  const mapButton = document.querySelector(".side-nav__item--map");
-  const encyclopediaButton = document.querySelector(".side-nav__item--encyclopedia");
-  const bagButton = document.querySelector(".side-nav__item--bag");
+  const encyclopediaButton = document.querySelector(".encyclopedia-floating-button");
   const mapModal = document.querySelector(".map-modal");
   const mapBackdrop = document.querySelector(".map-modal__backdrop");
   const mapClose = document.querySelector(".map-modal__close");
@@ -1528,7 +1574,9 @@ const initFishPond = () => {
   const newEntryBackdrop = document.querySelector(".new-entry-modal__backdrop");
   const newEntryFish = document.querySelector(".new-entry-modal__fish");
   const newEntryName = document.querySelector(".new-entry-modal__name");
+  const newEntryUnlockText = document.querySelector(".new-entry-modal__unlock-text");
   const catchRewardOverlay = document.querySelector(".catch-reward-overlay");
+  const catchRewardBurst = document.querySelector(".catch-reward-overlay__burst");
   const catchRewardFish = document.querySelector(".catch-reward-overlay__fish");
   const catchRewardName = document.querySelector(".catch-reward-overlay__name");
   const catchRewardCount = document.querySelector(".catch-reward-overlay__count");
@@ -1557,6 +1605,7 @@ const initFishPond = () => {
   const driftBottleTextarea = document.querySelector(".drift-bottle-modal__textarea");
   const driftBottleCount = document.querySelector(".drift-bottle-modal__count");
   const driftBottleSendButton = document.querySelector(".drift-bottle-modal__send");
+  const driftBottleCatchButton = document.querySelector(".drift-bottle-modal__catch");
   const driftBottleNotesTotal = document.querySelector(".drift-bottle-modal__notes-total");
   const driftBottleList = document.querySelector(".drift-bottle-modal__list");
   const driftBottlePrevPage = document.querySelector(".drift-bottle-modal__page--prev");
@@ -1587,7 +1636,6 @@ const initFishPond = () => {
   const deviceSimulateButton = document.querySelector(".device-bridge__button--simulate");
   const hudBagRewardButton = document.querySelector(".hud-test-button--bag-reward");
   const hudNewEntryButton = document.querySelector(".hud-test-button--new-entry");
-  const hudAddFishButton = document.querySelector(".hud-test-button--add-fish");
   const deviceIdMetric = document.querySelector(".device-bridge__metric--device-id");
   const deviceSyncMetric = document.querySelector(".device-bridge__metric--sync");
   const deviceEventText = document.querySelector(".device-bridge__event");
@@ -1601,15 +1649,14 @@ const initFishPond = () => {
     !coinValue ||
     !rechargeButton ||
     !progressFill ||
+    !progressBar ||
     !levelValue ||
     !expValue ||
     !detailModal ||
     !sellLayer ||
     !sellAmount ||
     !sellButton ||
-    !mapButton ||
     !encyclopediaButton ||
-    !bagButton ||
     !mapModal ||
     !mapViewport ||
     !mapMarkers ||
@@ -1618,7 +1665,9 @@ const initFishPond = () => {
     !newEntryModal ||
     !newEntryFish ||
     !newEntryName ||
+    !newEntryUnlockText ||
     !catchRewardOverlay ||
+    !catchRewardBurst ||
     !catchRewardFish ||
     !catchRewardName ||
     !catchRewardCount ||
@@ -1643,6 +1692,7 @@ const initFishPond = () => {
     !driftBottleTextarea ||
     !driftBottleCount ||
     !driftBottleSendButton ||
+    !driftBottleCatchButton ||
     !driftBottleNotesTotal ||
     !driftBottleList ||
     !driftBottlePrevPage ||
@@ -1671,7 +1721,6 @@ const initFishPond = () => {
     !deviceSimulateButton ||
     !hudBagRewardButton ||
     !hudNewEntryButton ||
-    !hudAddFishButton ||
     !deviceIdMetric ||
     !deviceSyncMetric ||
     !deviceEventText ||
@@ -1708,6 +1757,250 @@ const initFishPond = () => {
 
   const allFishAssets = [...new Map(ENCYCLOPEDIA_ASSETS.map((asset) => [getFishNameFromAsset(asset.src), asset])).values()];
   const fishAssetByName = new Map(allFishAssets.map((asset) => [getFishNameFromAsset(asset.src), asset]));
+  const AUDIO_LIBRARY = {
+    uiTap: ["./SoundEffect/交互/屏幕上点任何一个地方的默认声音.mp3"],
+    fishDetail: ["./SoundEffect/交互/长按查看鱼的详情.mp3"],
+    sellFish: ["./SoundEffect/交互/出售鱼.wav"],
+    fishSplash: ["./SoundEffect/交互/鱼放进水里.mp3"],
+    encyclopediaPanel: ["./SoundEffect/打开关闭/打开关闭图鉴页面.mp3"],
+    rodPanel: ["./SoundEffect/打开关闭/打开关闭鱼竿页面.mp3"],
+    bagPanel: ["./SoundEffect/打开关闭/打开关闭背包.wav"],
+    driftBottlePanel: ["./SoundEffect/打开关闭/打开漂流瓶页面.mp3"],
+    unlockFish: ["./SoundEffect/钓到东西:解锁/新鱼进背包.wav"],
+    unlockEncyclopedia: ["./SoundEffect/交互/解锁新图鉴.wav"],
+    unlockDriftBottle: ["./SoundEffect/钓到东西:解锁/钓到漂流瓶.mp3"],
+    fishNormal: [
+      "./SoundEffect/鱼叫声/鱼叫声-normal.mp3",
+      "./SoundEffect/鱼叫声/鱼叫声1.wav",
+      "./SoundEffect/鱼叫声/鱼叫声3.wav",
+    ],
+    fishAngry: ["./SoundEffect/鱼叫声/鱼叫声2.wav"],
+    fishHappy: ["./SoundEffect/鱼叫声/鱼叫声-happy.wav"],
+    waterFlow: [
+      "./SoundEffect/水流和鱼游动/flow1.mp3",
+      "./SoundEffect/水流和鱼游动/flow2.mp3",
+      "./SoundEffect/水流和鱼游动/flow3.mp3",
+      "./SoundEffect/水流和鱼游动/flow4.mp3",
+      "./SoundEffect/水流和鱼游动/flow5.mp3",
+    ],
+  };
+  const buildAudioLibrary = () =>
+    Object.fromEntries(
+      Object.entries(AUDIO_LIBRARY).map(([key, sources]) => [
+        key,
+        sources.map((src) => {
+          const audio = typeof Audio === "function" ? new Audio(src) : null;
+          if (audio) {
+            audio.preload = "auto";
+          }
+          return audio;
+        }),
+      ])
+    );
+  const audioLibrary = buildAudioLibrary();
+  const audioState = {
+    enabled: false,
+    lastError: "",
+    lastPlayedKey: "",
+    lastUiTapAt: 0,
+    lastFishSoundAt: 0,
+    lastPanelSoundAt: 0,
+    waterFlow: {
+      current: null,
+      timerId: null,
+      fallbackTimerId: null,
+      currentIndex: -1,
+      unlocked: false,
+    },
+  };
+  const WATER_FLOW_VOLUME = 0.1;
+  const WATER_FLOW_IDLE_RETRY_MS = 1800;
+  const WATER_FLOW_GAP_MIN_MS = 1200;
+  const WATER_FLOW_GAP_MAX_MS = 2800;
+  window.__fishermanAudioDebug = audioState;
+  const startAudioPlayback = () => {
+    if (audioState.enabled) {
+      scheduleWaterFlowLoop();
+      return;
+    }
+    audioState.enabled = true;
+    audioState.waterFlow.unlocked = true;
+    primeAudioPlayback();
+    scheduleWaterFlowLoop();
+  };
+  const tryAutoUnlockAudioPlayback = () => {
+    if (audioState.enabled) {
+      scheduleWaterFlowLoop();
+      return;
+    }
+    startAudioPlayback();
+  };
+  const primeAudioPlayback = () => {
+    const primer = audioLibrary.uiTap?.[0];
+    if (!primer) {
+      return;
+    }
+    try {
+      primer.muted = true;
+      primer.volume = 0;
+      primer.currentTime = 0;
+      const playPromise = primer.play();
+      if (playPromise?.then) {
+        playPromise
+          .then(() => {
+            primer.pause();
+            primer.currentTime = 0;
+            primer.muted = false;
+            primer.volume = 1;
+            console.info("[audio] primer unlocked");
+          })
+          .catch((error) => {
+            audioState.lastError = error?.message ?? String(error);
+            primer.muted = false;
+            primer.volume = 1;
+            console.warn("[audio] primer failed", error);
+          });
+      } else {
+        primer.pause();
+        primer.currentTime = 0;
+        primer.muted = false;
+        primer.volume = 1;
+      }
+    } catch (error) {
+      audioState.lastError = error?.message ?? String(error);
+      primer.muted = false;
+      primer.volume = 1;
+    }
+  };
+  const clearWaterFlowTimers = () => {
+    if (audioState.waterFlow.timerId) {
+      window.clearTimeout(audioState.waterFlow.timerId);
+      audioState.waterFlow.timerId = null;
+    }
+    if (audioState.waterFlow.fallbackTimerId) {
+      window.clearTimeout(audioState.waterFlow.fallbackTimerId);
+      audioState.waterFlow.fallbackTimerId = null;
+    }
+  };
+  const stopWaterFlowTrack = () => {
+    if (!audioState.waterFlow.current) {
+      return;
+    }
+    audioState.waterFlow.current.pause();
+    audioState.waterFlow.current.currentTime = 0;
+    audioState.waterFlow.current = null;
+  };
+  const getRandomAudio = (key, { avoidCurrent = false } = {}) => {
+    const candidates = (audioLibrary[key] ?? []).filter(Boolean);
+    if (!candidates.length) {
+      return null;
+    }
+    if (!avoidCurrent || candidates.length === 1) {
+      return pickRandom(candidates);
+    }
+    const current = audioState.waterFlow.current;
+    const filtered = candidates.filter((audio) => audio !== current);
+    return pickRandom(filtered.length ? filtered : candidates);
+  };
+  const playAudio = (key, options = {}) => {
+    if (!audioState.enabled) {
+      return null;
+    }
+    const sourceAudio = getRandomAudio(key, { avoidCurrent: Boolean(options.avoidCurrent) });
+    if (!sourceAudio) {
+      return null;
+    }
+    const reusable =
+      sourceAudio.paused || sourceAudio.ended || sourceAudio.currentTime <= 0.02
+        ? sourceAudio
+        : typeof Audio === "function"
+          ? new Audio(sourceAudio.currentSrc || sourceAudio.src)
+          : null;
+    if (!reusable) {
+      return null;
+    }
+    reusable.volume = clamp(Number(options.volume ?? 0.78), 0, 1);
+    reusable.playbackRate = clamp(Number(options.playbackRate ?? 1), 0.5, 2);
+    reusable.currentTime = 0;
+    audioState.lastPlayedKey = key;
+    console.info("[audio] play", key);
+    reusable.play().catch((error) => {
+      audioState.lastError = error?.message ?? String(error);
+      console.warn("[audio] play failed", key, error);
+    });
+    return reusable;
+  };
+  const playUiTap = () => {
+    const now = performance.now();
+    if (now - audioState.lastUiTapAt < 80) {
+      return;
+    }
+    audioState.lastUiTapAt = now;
+    playAudio("uiTap", { volume: 0.5 });
+  };
+  const playPanelSound = (key) => {
+    const now = performance.now();
+    if (now - audioState.lastPanelSoundAt < 120) {
+      return;
+    }
+    audioState.lastPanelSoundAt = now;
+    playAudio(key, { volume: key === "bagPanel" ? 0.58 : 0.68 });
+  };
+  const playFishReactionSound = (key, volume = 0.7) => {
+    const now = performance.now();
+    if (now - audioState.lastFishSoundAt < 220) {
+      return;
+    }
+    audioState.lastFishSoundAt = now;
+    playAudio(key, { volume });
+  };
+  function shouldPlayWaterFlow() {
+    return (
+      audioState.enabled &&
+      audioState.waterFlow.unlocked &&
+      fishStates.some((state) => state.pauseTime <= 0.08 && Math.hypot(state.vx, state.vy) >= 11)
+    );
+  }
+  function scheduleWaterFlowLoop() {
+    clearWaterFlowTimers();
+    if (!shouldPlayWaterFlow()) {
+      stopWaterFlowTrack();
+      audioState.waterFlow.fallbackTimerId = window.setTimeout(scheduleWaterFlowLoop, WATER_FLOW_IDLE_RETRY_MS);
+      return;
+    }
+    const nextAudio = getRandomAudio("waterFlow", { avoidCurrent: true });
+    if (!nextAudio) {
+      return;
+    }
+    stopWaterFlowTrack();
+    const loopAudio = typeof Audio === "function" ? new Audio(nextAudio.currentSrc || nextAudio.src) : null;
+    if (!loopAudio) {
+      return;
+    }
+    loopAudio.volume = WATER_FLOW_VOLUME;
+    loopAudio.preload = "auto";
+    loopAudio.currentTime = 0;
+    audioState.waterFlow.current = loopAudio;
+    loopAudio.addEventListener(
+      "ended",
+      () => {
+        if (audioState.waterFlow.current === loopAudio) {
+          audioState.waterFlow.current = null;
+        }
+        scheduleWaterFlowLoop();
+      },
+      { once: true }
+    );
+    console.info("[audio] flow play");
+    loopAudio.play().catch((error) => {
+      audioState.lastError = error?.message ?? String(error);
+      console.warn("[audio] flow failed", error);
+      audioState.waterFlow.current = null;
+    });
+    const durationMs = Number.isFinite(loopAudio.duration) && loopAudio.duration > 0 ? loopAudio.duration * 1000 : 2400;
+    const nextGapMs = randomBetween(WATER_FLOW_GAP_MIN_MS, WATER_FLOW_GAP_MAX_MS);
+    audioState.waterFlow.timerId = window.setTimeout(scheduleWaterFlowLoop, Math.max(1600, durationMs + nextGapMs));
+  }
   const fishIndexByName = new Map(allFishAssets.map((asset, index) => [getFishNameFromAsset(asset.src), index]));
   const encyclopediaEntries = allFishAssets.map((asset, index) => ({
     ...getFishDataForAsset(asset, index),
@@ -1803,6 +2096,16 @@ const initFishPond = () => {
       }
     });
 
+    if (Array.isArray(source.ownedFish)) {
+      source.ownedFish.forEach((item) => {
+        const safeName = normalizeFishAssetName(item?.assetName);
+        const safeCount = Math.max(0, Math.floor(Number(item?.count) || 0));
+        if (safeCount > 0) {
+          bagInventory[safeName] = Math.max(bagInventory[safeName] ?? 0, safeCount);
+        }
+      });
+    }
+
     const pondFish = Array.isArray(source.pondFish)
       ? source.pondFish
           .map((fish, index) => ({
@@ -1814,7 +2117,9 @@ const initFishPond = () => {
 
     const progress = normalizeProgress(source.level, source.experience);
     const collectedFish = new Set(
-      Array.isArray(source.collectedFish) ? source.collectedFish.map((assetName) => normalizeFishAssetName(assetName)) : []
+      Array.isArray(source.collectedFish)
+        ? source.collectedFish.map((item) => normalizeFishAssetName(typeof item === "string" ? item : item?.assetName))
+        : []
     );
 
     pondFish.forEach((fish) => collectedFish.add(fish.assetName));
@@ -1865,16 +2170,11 @@ const initFishPond = () => {
       rodAsset: initialRodStage.rodAsset,
       avatar: "./ui-assets/profile/cards/profile-card-avatar-pixel.svg",
     },
-    items: [
-      { id: "bobber", name: "罗盘鱼饵", icon: "./ui-assets/items/item-bobber.png", detail: "能在水面稳定漂浮，适合观察鱼讯与轻口试探。" },
-      { id: "glow", name: "极光鱼饵", icon: "./ui-assets/items/item-glow-bait.png", detail: "发出柔和亮光，夜间更容易吸引靠近水面的鱼群。" },
-      { id: "linebox", name: "木牌猫鱼饵", icon: "./ui-assets/items/item-line-box.png", detail: "用于测试稀有鱼偏好，抛投后会留下短暂诱鱼尾迹。" },
-      { id: "thermos", name: "荷叶浮漂", icon: "./ui-assets/items/item-thermos.png", detail: "落水后像叶片一样漂在表层，适合慢节奏等口。" },
-    ],
+    items: ROD_PANEL_BAIT_ITEMS,
     skills: [
-      { id: "spinach", name: "蔬菜罐头", level: "Lv.2", icon: "./ui-assets/items/item-spinach-can.png", detail: "提升杂草区的稳定命中率，短杆抖动会更平顺。" },
-      { id: "hook", name: "金钩钩", level: "Lv.1", icon: "./ui-assets/items/item-gold-hook.png", detail: "增加抛竿力度与钩住瞬间的容错，适合新手起步。" },
-      { id: "manual", name: "预言家手册", level: "Lv.3", icon: "./ui-assets/items/item-prophet-manual.png", detail: "可以提前感知鱼群活跃时段，帮助规划最佳下竿时间。" },
+      { id: "spinach", name: "菠菜罐头", level: "Lv.2", icon: "./ui-assets/items/item-spinach-can.png", detail: "大力水手的最爱，食用后钓竿力度 +3%" },
+      { id: "hook", name: "金钓钩", level: "Lv.1", icon: "./ui-assets/items/item-gold-hook.png", detail: "祖父留给你的传家宝，鱼咬钩的概率 +5%" },
+      { id: "manual", name: "预言家手册", level: "Lv.3", icon: "./ui-assets/items/item-prophet-manual.png", detail: "蕴含古老魔法的圣物，使用后传说之鱼出现概率 +8%" },
     ],
   };
   const fishStates = [];
@@ -1917,6 +2217,13 @@ const initFishPond = () => {
   let catchRewardAnimating = false;
   let catchRewardAwaitingConfirm = false;
   let activeCatchRewardEntry = null;
+  let driftBottleCatchPulseTimer = null;
+  let progressBarLevelUpTimer = null;
+  let bagDrawerFadeTimer = null;
+  let bagDrawerPeekTimer = null;
+  let bagHandlePointerId = null;
+  let bagHandleStartY = 0;
+  let suppressNextInventoryDeltaAnimation = false;
 
   const resolveFishAsset = (assetName) => fishAssetByName.get(normalizeFishAssetName(assetName)) ?? allFishAssets[0];
   const resolveFishDetail = (assetName) =>
@@ -1982,6 +2289,19 @@ const initFishPond = () => {
     levelValue.textContent = `Lv.${playerState.level}`;
     expValue.textContent = isMaxLevel ? "MAX" : `${playerState.experience}/${experienceGoal}`;
     progressFill.style.width = `${Math.round(progress * 100)}%`;
+  };
+
+  const playLevelUpHudFlash = () => {
+    progressBar.classList.remove("is-level-up");
+    void progressBar.offsetWidth;
+    progressBar.classList.add("is-level-up");
+    if (progressBarLevelUpTimer) {
+      window.clearTimeout(progressBarLevelUpTimer);
+    }
+    progressBarLevelUpTimer = window.setTimeout(() => {
+      progressBar.classList.remove("is-level-up");
+      progressBarLevelUpTimer = null;
+    }, 680);
   };
 
   const isDriftBottleOpen = () => driftBottleModal.classList.contains("is-open");
@@ -2171,6 +2491,7 @@ const initFishPond = () => {
       return;
     }
 
+    const previousLevel = playerState.level;
     playerState.experience += safeAmount;
     while (playerState.level < MAX_ROD_LEVEL && playerState.experience >= getExperienceGoalForLevel(playerState.level)) {
       playerState.experience -= getExperienceGoalForLevel(playerState.level);
@@ -2181,10 +2502,52 @@ const initFishPond = () => {
       playerState.level = MAX_ROD_LEVEL;
       playerState.experience = 0;
     }
+
+    renderHud();
+    if (playerState.level > previousLevel) {
+      playLevelUpHudFlash();
+    }
   };
 
   const addCoins = (amount) => {
     playerState.coins = Math.max(0, playerState.coins + amount);
+  };
+
+  const clearBagDrawerPeekTimer = () => {
+    if (bagDrawerPeekTimer) {
+      window.clearTimeout(bagDrawerPeekTimer);
+      bagDrawerPeekTimer = null;
+    }
+    if (bagDrawerFadeTimer) {
+      window.clearTimeout(bagDrawerFadeTimer);
+      bagDrawerFadeTimer = null;
+    }
+  };
+
+  const wakeBagDrawerPeek = ({ autoFade = true } = {}) => {
+    if (isBagOpen() || bagDrawer.classList.contains("is-blocked-by-sell")) {
+      return;
+    }
+    clearBagDrawerPeekTimer();
+    bagDrawer.classList.remove("is-fading");
+    bagDrawer.classList.remove("is-peeking");
+    bagDrawer.style.animation = "none";
+    void bagDrawer.offsetWidth;
+    bagDrawer.style.removeProperty("animation");
+    bagDrawer.classList.add("is-peeking");
+    bagDrawer.setAttribute("aria-hidden", "false");
+    if (!autoFade) {
+      return;
+    }
+    bagDrawerPeekTimer = window.setTimeout(() => {
+      bagDrawerPeekTimer = null;
+      bagDrawer.classList.add("is-fading");
+      bagDrawerFadeTimer = window.setTimeout(() => {
+        bagDrawer.classList.remove("is-peeking");
+        bagDrawer.classList.remove("is-fading");
+        bagDrawerFadeTimer = null;
+      }, 2000);
+    }, 3000);
   };
 
   const scheduleInventoryWriteBack = () => {
@@ -2200,6 +2563,7 @@ const initFishPond = () => {
       isRefreshing: false,
       refreshTimer: null,
       lastRefreshAt: 0,
+      hydratedPlayerId: "",
     };
     const getActivePlayerId = () => playerIdInput.value.trim() || DEFAULT_PLAYER_ID;
     const getAssetNameFromFishIndex = (fishIndex) => {
@@ -2400,6 +2764,8 @@ const initFishPond = () => {
       state.isRefreshing = true;
       const playerId = getActivePlayerId();
       try {
+        const previousBagInventory = { ...playerState.bagInventory };
+        const previousCollectedFish = [...collectedFish];
         const [coins, profile, inventory, seaPool, playerNotes] = await Promise.all([
           fetchCoinBalance(playerId),
           fetchProfile(playerId),
@@ -2412,12 +2778,33 @@ const initFishPond = () => {
       playerState.emptyBottleCount = Math.max(0, Math.floor(Number(profile?.empty_bottles) || 0));
       syncInventoryIntoState(inventory);
       syncDriftBottleIntoState({ seaPool, playerNotes });
+        const shouldRewardCatchProgress = state.hydratedPlayerId === playerId;
+        const rewardedCatchCount = shouldRewardCatchProgress
+          ? rewardCatchProgressFromInventoryDelta({
+              previousBagInventory,
+              nextBagInventory: playerState.bagInventory,
+            })
+          : 0;
+        const shouldAnimateInventoryDelta = !suppressNextInventoryDeltaAnimation;
+        suppressNextInventoryDeltaAnimation = false;
+        state.hydratedPlayerId = playerId;
         state.lastRefreshAt = Date.now();
         syncPlayerStateViews("supabase_player_refresh", { skipDeviceSync: true });
+        if (shouldAnimateInventoryDelta) {
+          queueStateSyncAnimations({
+            previousBagInventory,
+            previousCollectedFish,
+            nextBagInventory: playerState.bagInventory,
+            nextCollectedFish: playerState.collectedFish,
+          });
+        }
+        if (rewardedCatchCount > 0) {
+          deviceBridge?.notifyStateChanged("supabase_progress_reconciled");
+        }
 
         if (!silent) {
           setDeviceEvent(
-            `已从 Supabase 读取 ${playerId} 的真实数据：金币 ${playerState.coins}，背包 ${Object.keys(playerState.bagInventory).length} 种鱼，图鉴 ${playerState.collectedFish.length} 条，空瓶 ${Number(profile?.empty_bottles) || 0}。`
+            `已从 Supabase 读取 ${playerId} 的真实数据：金币 ${playerState.coins}，背包 ${Object.keys(playerState.bagInventory).length} 种鱼，图鉴 ${playerState.collectedFish.length} 条，空瓶 ${Number(profile?.empty_bottles) || 0}${rewardedCatchCount > 0 ? `，并补发了 ${rewardedCatchCount} 次鱼获经验` : ""}。`
           );
         }
 
@@ -2623,8 +3010,10 @@ const initFishPond = () => {
     newEntryFish.alt = entry.name_zh;
     newEntryFish.style.setProperty("--new-entry-rotation", `${entry.baseRotation}deg`);
     newEntryName.textContent = entry.name_zh;
+    newEntryUnlockText.textContent = "新图鉴解锁！";
     newEntryModal.classList.add("is-open");
     newEntryModal.setAttribute("aria-hidden", "false");
+    playAudio("unlockEncyclopedia", { volume: 0.8 });
     if (catchRewardOverlay.classList.contains("is-active")) {
       if (activeCatchRewardEntry) {
         catchRewardQueue.unshift(activeCatchRewardEntry);
@@ -2643,13 +3032,30 @@ const initFishPond = () => {
   };
 
   const resolveCatchRewardTargetOffset = () => {
-    const target = bagButton.querySelector("img") ?? bagButton;
     const fishRect = catchRewardFish.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
+    const activeTarget = activeCatchRewardEntry?.targetType === "drift_bottle" ? driftBottleButton : bagDrawer;
+    const targetRect = activeTarget.getBoundingClientRect();
+    const targetCenterX =
+      activeCatchRewardEntry?.targetType === "drift_bottle" ? targetRect.left + targetRect.width / 2 : targetRect.left + targetRect.width / 2;
+    const targetCenterY =
+      activeCatchRewardEntry?.targetType === "drift_bottle" ? targetRect.top + targetRect.height / 2 : targetRect.top + 38;
     return {
-      x: targetRect.left + targetRect.width / 2 - (fishRect.left + fishRect.width / 2),
-      y: targetRect.top + targetRect.height / 2 - (fishRect.top + fishRect.height / 2),
+      x: targetCenterX - (fishRect.left + fishRect.width / 2),
+      y: targetCenterY - (fishRect.top + fishRect.height / 2),
     };
+  };
+
+  const pulseDriftBottleButton = () => {
+    driftBottleButton.classList.remove("is-catch-hit");
+    void driftBottleButton.offsetWidth;
+    driftBottleButton.classList.add("is-catch-hit");
+    if (driftBottleCatchPulseTimer) {
+      window.clearTimeout(driftBottleCatchPulseTimer);
+    }
+    driftBottleCatchPulseTimer = window.setTimeout(() => {
+      driftBottleButton.classList.remove("is-catch-hit");
+      driftBottleCatchPulseTimer = null;
+    }, 220);
   };
 
   const finishCatchRewardAnimation = () => {
@@ -2657,11 +3063,13 @@ const initFishPond = () => {
       window.clearTimeout(catchRewardTimer);
       catchRewardTimer = null;
     }
+    const completedEntry = activeCatchRewardEntry;
     catchRewardAnimating = false;
     catchRewardAwaitingConfirm = false;
     catchRewardOverlay.classList.remove("is-active");
     catchRewardOverlay.classList.remove("is-flight");
     catchRewardOverlay.setAttribute("aria-hidden", "true");
+    catchRewardBurst.style.removeProperty("animation");
     catchRewardFish.src = "";
     catchRewardFish.alt = "";
     catchRewardName.textContent = "";
@@ -2670,6 +3078,11 @@ const initFishPond = () => {
     catchRewardFish.style.removeProperty("--catch-reward-target-x");
     catchRewardFish.style.removeProperty("--catch-reward-target-y");
     catchRewardFish.style.removeProperty("--catch-reward-rotation");
+    catchRewardFish.classList.remove("is-bottle");
+    if (completedEntry?.targetType === "drift_bottle") {
+      pulseDriftBottleButton();
+    }
+    activeCatchRewardEntry = null;
     if (!isNewEntryOpen()) {
       showNextNewEntry();
     }
@@ -2706,6 +3119,7 @@ const initFishPond = () => {
     catchRewardName.textContent = entry.name_zh;
     catchRewardCount.textContent = `x${Math.max(1, Math.floor(entry.count) || 1)}`;
     catchRewardFish.style.setProperty("--catch-reward-rotation", `${entry.baseRotation}deg`);
+    catchRewardFish.classList.toggle("is-bottle", entry.rewardType === "drift_bottle");
     catchRewardOverlay.setAttribute("aria-hidden", "false");
     catchRewardOverlay.classList.remove("is-flight");
     catchRewardOverlay.classList.remove("is-active");
@@ -2715,13 +3129,28 @@ const initFishPond = () => {
     catchRewardFish.style.setProperty("--catch-reward-target-y", `${Math.round(targetOffset.y)}px`);
     catchRewardOverlay.classList.add("is-active");
     catchRewardAwaitingConfirm = true;
+    playAudio(entry.rewardType === "drift_bottle" ? "unlockDriftBottle" : "unlockFish", {
+      volume: entry.rewardType === "drift_bottle" ? 0.72 : 0.78,
+    });
   }
 
-  const queueCatchRewardAnimation = (assetName, count = 1) => {
-    const detail = resolveFishDetail(assetName);
+  const queueCatchRewardAnimation = (assetName, count = 1, options = {}) => {
+    const detail =
+      options.rewardType === "drift_bottle"
+        ? {
+            localImage: "./ui-assets/drift-bottle.png",
+            name_zh: options.name ?? "漂流瓶",
+            baseRotation: -8,
+          }
+        : resolveFishDetail(assetName);
+    if (options.targetType !== "drift_bottle") {
+      wakeBagDrawerPeek({ autoFade: false });
+    }
     catchRewardQueue.push({
       ...detail,
       count: Math.max(1, Math.floor(count) || 1),
+      rewardType: options.rewardType ?? "fish",
+      targetType: options.targetType ?? "bag",
     });
     showNextCatchReward();
   };
@@ -2741,34 +3170,61 @@ const initFishPond = () => {
     return resolvedAssetName;
   };
 
-  const addRandomFishToBagForTest = () => {
-    const assetName = getFishNameFromAsset(pickRandom(hardwareCatchPool).src);
-    const detail = resolveFishDetail(assetName);
-    const unlockedNewEntry = appendBagItem(assetName, 1);
-    playerState.lastCatch = {
-      requestId: createId("hud_test"),
-      assetName,
-      name_zh: detail.name_zh,
-      source: "hud_test_button",
-      receivedAt: new Date().toISOString(),
-    };
-    syncPlayerStateViews("hud_add_fish_test");
-    queueCatchRewardAnimation(assetName, 1);
-    if (unlockedNewEntry) {
-      queueNewEntryUnlock(assetName);
-    }
-    scheduleInventoryWriteBack();
-    return {
-      assetName,
-      detail,
-      unlockedNewEntry,
-    };
-  };
-
   const queueNewEntryUnlock = (assetName) => {
     const detail = resolveFishDetail(assetName);
     newEntryQueue.push(detail);
     showNextNewEntry();
+  };
+
+  const queueStateSyncAnimations = ({ previousBagInventory, previousCollectedFish, nextBagInventory, nextCollectedFish }) => {
+    const nextCollectedSet = new Set(
+      Array.isArray(nextCollectedFish)
+        ? nextCollectedFish.map((item) => normalizeFishAssetName(typeof item === "string" ? item : item?.assetName))
+        : []
+    );
+    const previousCollectedSet = new Set(
+      Array.isArray(previousCollectedFish)
+        ? previousCollectedFish.map((item) => normalizeFishAssetName(typeof item === "string" ? item : item?.assetName))
+        : []
+    );
+
+    nextCollectedSet.forEach((assetName) => {
+      if (!previousCollectedSet.has(assetName)) {
+        queueNewEntryUnlock(assetName);
+      }
+    });
+
+    Object.entries(nextBagInventory ?? {}).forEach(([assetName, count]) => {
+      const safeName = normalizeFishAssetName(assetName);
+      const nextCount = Math.max(0, Math.floor(Number(count) || 0));
+      const previousCount = Math.max(0, Math.floor(Number(previousBagInventory?.[safeName]) || 0));
+      if (nextCount > previousCount) {
+        queueCatchRewardAnimation(safeName, nextCount - previousCount);
+      }
+    });
+  };
+
+  const rewardCatchProgressFromInventoryDelta = ({ previousBagInventory, nextBagInventory }) => {
+    let rewardedCatchCount = 0;
+
+    Object.entries(nextBagInventory ?? {}).forEach(([assetName, count]) => {
+      const safeName = normalizeFishAssetName(assetName);
+      const nextCount = Math.max(0, Math.floor(Number(count) || 0));
+      const previousCount = Math.max(0, Math.floor(Number(previousBagInventory?.[safeName]) || 0));
+      const addedCount = nextCount - previousCount;
+
+      if (addedCount <= 0) {
+        return;
+      }
+
+      const detail = resolveFishDetail(safeName);
+      for (let index = 0; index < addedCount; index += 1) {
+        addExperience(getCatchExpReward(detail, playerState.level));
+        rewardedCatchCount += 1;
+      }
+    });
+
+    return rewardedCatchCount;
   };
 
   const closeNewEntry = () => {
@@ -2908,6 +3364,7 @@ const initFishPond = () => {
       window.clearTimeout(rodPanelTimer);
       rodPanelTimer = null;
     }
+    const wasOpen = isRodPanelOpen();
     closeFishDetail();
     closeMap();
     closeEncyclopedia();
@@ -2916,8 +3373,12 @@ const initFishPond = () => {
     cancelLongPress();
     fishingRodButton.classList.add("is-extended");
     renderRodPanel();
+    bagDrawer.classList.add("is-blocked-by-sell");
     rodPanel.classList.add("is-open");
     rodPanel.setAttribute("aria-hidden", "false");
+    if (!wasOpen) {
+      playPanelSound("rodPanel");
+    }
   };
 
   let rodPanelTimer = null;
@@ -2941,10 +3402,15 @@ const initFishPond = () => {
   };
 
   const closeRodPanel = () => {
+    if (!isRodPanelOpen()) {
+      return;
+    }
     rodPanel.classList.remove("is-open");
     rodPanel.setAttribute("aria-hidden", "true");
+    bagDrawer.classList.remove("is-blocked-by-sell");
     hideRodPanelDetail();
     resetRodPose();
+    playPanelSound("rodPanel");
   };
 
   const updateRodPanelSelection = (type, id) => {
@@ -2993,9 +3459,11 @@ const initFishPond = () => {
 
     updateRodPanelSelection(detailType, detailId);
     if (detailType === "skill") {
+      playUiTap();
       setRodPanelDetail(`${detail.name} ${detail.level}`, detail.detail, trigger);
       return;
     }
+    playUiTap();
     setRodPanelDetail(detail.name, detail.detail, trigger);
   };
 
@@ -3279,6 +3747,7 @@ const initFishPond = () => {
     };
     foodItems.push(item);
     assignFoodTarget(item);
+    playAudio("fishSplash", { volume: 0.52 });
   };
 
   const removeFishVisualState = (state) => {
@@ -3316,6 +3785,8 @@ const initFishPond = () => {
     applyTransform(state, performance.now());
   };
 
+  let layoutRefreshTimerId = null;
+  let layoutAnimationFrameId = null;
   const resetLayout = () => {
     const rootStyle = document.documentElement.style;
     const visualViewport = window.visualViewport;
@@ -3347,8 +3818,8 @@ const initFishPond = () => {
     const waterOverlayBottom = 204 + (isMobileLikeViewport ? clamp(viewportExtraHeight * 0.24, 0, 120) : 0);
     const waterFrontTop = 1176 + (isMobileLikeViewport ? clamp(viewportExtraHeight * 0.84, 0, 340) : 0);
     const bottomDecorHeight = 265 + (isMobileLikeViewport ? clamp(viewportExtraHeight * 0.46, 0, 168) : 0);
-    const bagBottomOffset = isMobileLikeViewport ? clamp(safeBottom * 0.28, 0, 10) : 0;
-    const rodPanelBottomOffset = isMobileLikeViewport ? clamp(safeBottom * 0.42, 0, 14) : 0;
+    const bagBottomOffset = 0;
+    const rodPanelBottomOffset = 0;
     const rodPanelBodyTop = 150 + (isMobileLikeViewport ? clamp(viewportExtraHeight * 0.04, 0, 14) : 0);
     const rodPanelBodyBottom = 24 + (isMobileLikeViewport ? clamp(viewportExtraHeight * 0.08, 0, 26) : 0);
     const rodPanelIdentityMarginTop = 8 + (isMobileLikeViewport ? clamp(viewportExtraHeight * 0.02, 0, 8) : 0);
@@ -3401,6 +3872,33 @@ const initFishPond = () => {
       applyTransform(state, 0);
     });
     resetDriftBottleFloat(bounds);
+  };
+  const scheduleLayoutRefresh = (delays = [0, 80, 220]) => {
+    resetLayout();
+    if (layoutAnimationFrameId) {
+      window.cancelAnimationFrame(layoutAnimationFrameId);
+      layoutAnimationFrameId = null;
+    }
+    if (layoutRefreshTimerId) {
+      window.clearTimeout(layoutRefreshTimerId);
+      layoutRefreshTimerId = null;
+    }
+    const pendingDelays = [...delays];
+    const runNext = () => {
+      if (!pendingDelays.length) {
+        layoutRefreshTimerId = null;
+        return;
+      }
+      const nextDelay = pendingDelays.shift();
+      layoutRefreshTimerId = window.setTimeout(() => {
+        layoutAnimationFrameId = window.requestAnimationFrame(() => {
+          layoutAnimationFrameId = null;
+          resetLayout();
+          runNext();
+        });
+      }, Math.max(0, nextDelay));
+    };
+    runNext();
   };
 
   const getBagItems = () =>
@@ -3561,6 +4059,7 @@ const initFishPond = () => {
     setDetailText(".fish-detail__time", state.detail.timeWindow);
     detailModal.classList.add("is-open");
     detailModal.setAttribute("aria-hidden", "false");
+    playAudio("fishDetail", { volume: 0.66 });
   };
 
   const closeFishDetail = () => {
@@ -3579,6 +4078,7 @@ const initFishPond = () => {
     sellAmount.textContent = `${state.detail.price}金`;
     sellLayer.classList.add("is-visible");
     sellLayer.setAttribute("aria-hidden", "false");
+    bagDrawer.classList.add("is-blocked-by-sell");
     if (showDialogue) {
       state.dialogSilenceUntil = 0;
       showFishDialogue(state, fishStates, "selectedForSell", { force: true });
@@ -3590,6 +4090,8 @@ const initFishPond = () => {
     selectedFish = null;
     sellLayer.classList.remove("is-visible");
     sellLayer.setAttribute("aria-hidden", "true");
+    bagDrawer.classList.remove("is-blocked-by-sell");
+    wakeBagDrawerPeek();
   };
 
   const handleFishClick = (state, timeMs) => {
@@ -3613,6 +4115,7 @@ const initFishPond = () => {
     state.pokeRotation = pokeDirection * (clickedRecently ? randomBetween(3, 5) : randomBetween(1.5, 3));
     state.pokeTime = clickedRecently ? 0.32 : 0.2;
     state.dialogSilenceUntil = 0;
+    playFishReactionSound(clickedRecently ? "fishAngry" : "fishNormal", clickedRecently ? 0.74 : 0.64);
     showFishDialogue(state, fishStates, clickedRecently ? "clickedRepeatedly" : "justClicked", { force: true });
     showSellLayer(state, { showDialogue: false });
   };
@@ -3685,7 +4188,9 @@ const initFishPond = () => {
     playerState.pondFish.push(record);
     markFishCollected(record.assetName);
     spawnFishInPond(record, clientX, clientY);
+    playAudio("fishSplash", { volume: 0.64 });
     syncPlayerStateViews("bag_to_pond");
+    suppressNextInventoryDeltaAnimation = true;
     scheduleInventoryWriteBack();
     return true;
   };
@@ -3696,6 +4201,7 @@ const initFishPond = () => {
     }
 
     const state = selectedFish;
+    playAudio("sellFish", { volume: 0.72 });
     addCoins(state.detail.price);
     removePondFishRecord(state.pondFishId);
     removeFishVisualState(state);
@@ -3705,6 +4211,7 @@ const initFishPond = () => {
   };
 
   const openBag = () => {
+    const wasOpen = isBagOpen();
     closeFishDetail();
     closeEncyclopedia();
     closeMap();
@@ -3712,20 +4219,40 @@ const initFishPond = () => {
     closeRodPanel();
     hideSellLayer();
     cancelLongPress();
+    clearBagDrawerPeekTimer();
+    bagDrawer.classList.remove("is-peeking");
     renderBag();
     bagDrawer.classList.add("is-open");
     fishLayer.classList.add("is-bag-mode");
     bagDrawer.setAttribute("aria-hidden", "false");
+    if (!wasOpen) {
+      playPanelSound("bagPanel");
+    }
   };
 
   const closeBag = () => {
+    if (!isBagOpen()) {
+      return;
+    }
     cancelDrag();
     bagDrawer.classList.remove("is-open");
     fishLayer.classList.remove("is-bag-mode");
-    bagDrawer.setAttribute("aria-hidden", "true");
+    wakeBagDrawerPeek();
+    playPanelSound("bagPanel");
+  };
+
+  const toggleBag = () => {
+    if (isBagOpen()) {
+      closeBag();
+      return;
+    }
+    openBag();
   };
 
   function closeMap() {
+    if (!mapModal.classList.contains("is-open")) {
+      return;
+    }
     mapModal.classList.remove("is-open");
     mapModal.setAttribute("aria-hidden", "true");
     homeScreen.classList.remove("is-map-open");
@@ -3747,6 +4274,7 @@ const initFishPond = () => {
   };
 
   const openEncyclopedia = () => {
+    const wasOpen = isEncyclopediaOpen();
     closeFishDetail();
     closeMap();
     closeBag();
@@ -3754,20 +4282,33 @@ const initFishPond = () => {
     closeRodPanel();
     hideSellLayer();
     renderEncyclopedia();
+    encyclopediaButton.classList.add("is-extended");
     homeScreen.classList.add("is-encyclopedia-open");
     encyclopediaModal.classList.add("is-open");
     encyclopediaModal.setAttribute("aria-hidden", "false");
+    if (!wasOpen) {
+      playPanelSound("encyclopediaPanel");
+    }
   };
 
   const closeEncyclopedia = () => {
+    if (!isEncyclopediaOpen()) {
+      return;
+    }
     encyclopediaModal.classList.remove("is-open");
     encyclopediaModal.setAttribute("aria-hidden", "true");
+    encyclopediaButton.classList.remove("is-extended");
     homeScreen.classList.remove("is-encyclopedia-open");
+    playPanelSound("encyclopediaPanel");
   };
 
   const closeDriftBottleModal = () => {
+    if (!isDriftBottleOpen()) {
+      return;
+    }
     driftBottleModal.classList.remove("is-open");
     driftBottleModal.setAttribute("aria-hidden", "true");
+    playPanelSound("driftBottlePanel");
   };
 
   const moveDrag = (event) => {
@@ -3829,6 +4370,7 @@ const initFishPond = () => {
       removePondFishRecord(drag.state.pondFishId);
       removeFishVisualState(drag.state);
       appendBagItem(drag.assetName, 1);
+      playAudio("bagPanel", { volume: 0.72 });
       syncPlayerStateViews("pond_to_bag");
       scheduleInventoryWriteBack();
     }
@@ -3982,6 +4524,10 @@ const initFishPond = () => {
       lastSyncAt: null,
       pollTimer: null,
       lastEventId: 0,
+      fastPollUntil: 0,
+      isPolling: false,
+      reconnectTimer: null,
+      reconnectRequested: false,
     };
 
     const getEventsUrl = () => `${state.cloudBaseUrl.replace(/\/$/, "")}/api/cloud/events`;
@@ -4002,6 +4548,26 @@ const initFishPond = () => {
       }
 
       return response.json();
+    };
+
+    const clearReconnectTimer = () => {
+      if (state.reconnectTimer) {
+        window.clearTimeout(state.reconnectTimer);
+        state.reconnectTimer = null;
+      }
+    };
+
+    const scheduleReconnect = () => {
+      if (state.reconnectRequested || state.status === "offline" || state.status === "syncing") {
+        return;
+      }
+      clearReconnectTimer();
+      state.reconnectRequested = true;
+      state.reconnectTimer = window.setTimeout(() => {
+        state.reconnectTimer = null;
+        state.reconnectRequested = false;
+        void connect();
+      }, CLOUD_RECONNECT_DELAY_MS);
     };
 
     const syncNow = async (reason = "app_state_update") => {
@@ -4083,6 +4649,7 @@ const initFishPond = () => {
         state.boardModel = payload.boardModel ?? state.boardModel;
         setDeviceEvent(`${state.boardModel} 已连上外部 WiFi，并进入云同步会话。`);
         syncDevicePanel(state);
+        boostPolling();
         await syncNow("device_online");
         return;
       }
@@ -4110,6 +4677,7 @@ const initFishPond = () => {
         state.playerId = payload.playerId ?? state.playerId;
         state.deviceId = payload.deviceId ?? state.deviceId;
         state.boardModel = payload.boardModel ?? state.boardModel;
+        boostPolling();
         const pendingCatches = Array.isArray(payload.pendingCatches) ? payload.pendingCatches : [];
         for (const item of pendingCatches) {
           await handleCatchRequest(item, "device_pending");
@@ -4137,6 +4705,9 @@ const initFishPond = () => {
 
       if (payload.type === "cloud_state_sync" && payload.playerState) {
         const nextState = sanitizePlayerState(payload.playerState);
+        const previousBagInventory = { ...playerState.bagInventory };
+        const previousCollectedFish = [...collectedFish];
+        const mergedProcessedCatchIds = [...new Set([...processedCatchIds, ...nextState.processedCatchIds])].slice(-80);
         playerState.coins = nextState.coins;
         playerState.level = nextState.level;
         playerState.experience = nextState.experience;
@@ -4144,26 +4715,33 @@ const initFishPond = () => {
         playerState.bagInventory = nextState.bagInventory;
         playerState.pondFish = nextState.pondFish;
         playerState.collectedFish = nextState.collectedFish;
-        playerState.processedCatchIds = nextState.processedCatchIds;
+        playerState.processedCatchIds = mergedProcessedCatchIds;
         playerState.lastCatch = nextState.lastCatch;
         collectedFish.clear();
         nextState.collectedFish.forEach((assetName) => collectedFish.add(assetName));
         processedCatchIds.clear();
-        nextState.processedCatchIds.forEach((requestId) => processedCatchIds.add(requestId));
+        mergedProcessedCatchIds.forEach((requestId) => processedCatchIds.add(requestId));
         fishStates.slice().forEach((item) => removeFishVisualState(item));
         playerState.pondFish.forEach((pondFishRecord) => {
           spawnFishInPond(pondFishRecord);
         });
         syncPlayerStateViews("server_restore", { skipDeviceSync: true });
+        queueStateSyncAnimations({
+          previousBagInventory,
+          previousCollectedFish,
+          nextBagInventory: nextState.bagInventory,
+          nextCollectedFish: nextState.collectedFish,
+        });
         setDeviceEvent("已从云端恢复最新玩家存档。");
       }
     };
 
     const pollSession = async () => {
-      if (state.status !== "online" && state.status !== "syncing") {
+      if ((state.status !== "online" && state.status !== "syncing") || state.isPolling) {
         return;
       }
 
+      state.isPolling = true;
       try {
         const response = await fetch(getSessionUrl(), {
           method: "GET",
@@ -4197,6 +4775,9 @@ const initFishPond = () => {
         state.status = "error";
         setDeviceEvent("拉取云端同步数据失败，请检查云 API 地址和部署状态。");
         syncDevicePanel(state);
+        scheduleReconnect();
+      } finally {
+        state.isPolling = false;
       }
     };
 
@@ -4206,7 +4787,18 @@ const initFishPond = () => {
       }
       state.pollTimer = window.setInterval(() => {
         void pollSession();
-      }, CLOUD_POLL_INTERVAL_MS);
+      }, state.fastPollUntil > Date.now() ? CLOUD_FAST_POLL_INTERVAL_MS : CLOUD_POLL_INTERVAL_MS);
+    };
+
+    const boostPolling = (durationMs = CLOUD_FAST_POLL_WINDOW_MS) => {
+      state.fastPollUntil = Math.max(state.fastPollUntil, Date.now() + durationMs);
+      startPolling();
+      void pollSession();
+      window.setTimeout(() => {
+        if (Date.now() >= state.fastPollUntil) {
+          startPolling();
+        }
+      }, durationMs + 60);
     };
 
     const connect = async () => {
@@ -4232,17 +4824,21 @@ const initFishPond = () => {
           platform: "mobile-web-pwa",
           targetBoardModel: state.targetBoardModel,
         });
+        clearReconnectTimer();
+        state.reconnectRequested = false;
         state.status = "online";
         state.lastSyncAt = Date.now();
         setDeviceEvent("云连接已建立，手机网页将定时拉取设备同步状态。");
         syncDevicePanel(state);
+        boostPolling();
         startPolling();
-        await syncNow("mobile_bind");
         await pollSession();
+        await syncNow("mobile_bind");
       } catch (_error) {
         state.status = "error";
         setDeviceEvent("云连接失败，请检查云 API 地址、Vercel 部署和网络连通性。");
         syncDevicePanel(state);
+        scheduleReconnect();
       }
     };
 
@@ -4251,6 +4847,8 @@ const initFishPond = () => {
         window.clearInterval(state.pollTimer);
         state.pollTimer = null;
       }
+      clearReconnectTimer();
+      state.reconnectRequested = false;
       state.status = "offline";
       setDeviceEvent("已手动断开云同步连接。");
       syncDevicePanel(state);
@@ -4281,6 +4879,7 @@ const initFishPond = () => {
           deviceId: payload?.deviceId ?? state.deviceId,
         }
       );
+      boostPolling();
       await pollSession();
     };
 
@@ -4289,6 +4888,7 @@ const initFishPond = () => {
       connect,
       disconnect,
       simulateButtonCatch,
+      boostPolling,
       notifyStateChanged(reason) {
         if (state.status === "online" || state.status === "syncing") {
           void syncNow(reason);
@@ -4334,6 +4934,11 @@ const initFishPond = () => {
       const payload = await supabasePlayerService.catchDriftBottle();
       syncSnapshotIntoState(payload);
       if (payload.caughtBottle) {
+        queueCatchRewardAnimation("", 1, {
+          rewardType: "drift_bottle",
+          targetType: "drift_bottle",
+          name: "漂流瓶",
+        });
         setDriftBottleStatus(`你捞到了一封来自 ${payload.caughtBottle.authorAlias || "匿名钓手"} 的漂流瓶。`);
         driftBottlePage = 0;
         setDriftBottleTab("caught");
@@ -4367,6 +4972,7 @@ const initFishPond = () => {
     };
 
     const open = async () => {
+      const wasOpen = isDriftBottleOpen();
       closeFishDetail();
       closeMap();
       closeEncyclopedia();
@@ -4378,6 +4984,9 @@ const initFishPond = () => {
       setDriftBottleTab("throw");
       driftBottleModal.classList.add("is-open");
       driftBottleModal.setAttribute("aria-hidden", "false");
+      if (!wasOpen) {
+        playPanelSound("driftBottlePanel");
+      }
       renderDriftBottleNotes();
       try {
         await refresh();
@@ -4419,22 +5028,11 @@ const initFishPond = () => {
   window.__fishermanBootMarker = "init-bridge-ready";
 
   if ("serviceWorker" in navigator) {
-    const isLocalDebugHost =
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1" ||
-      window.location.protocol === "file:";
-    const disableServiceWorker = isLocalDebugHost || safeStorageGet("fisherman:disable-sw") === "1";
-
     window.addEventListener("load", () => {
-      if (disableServiceWorker) {
-        navigator.serviceWorker
-          .getRegistrations()
-          .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
-          .catch(() => {});
-        return;
-      }
-
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+        .catch(() => {});
     });
   }
 
@@ -4448,10 +5046,12 @@ const initFishPond = () => {
   renderDriftBottleNotes();
   renderBag();
   renderRodPanel();
-  resetLayout();
-  window.addEventListener("resize", resetLayout);
-  window.visualViewport?.addEventListener("resize", resetLayout);
-  window.visualViewport?.addEventListener("scroll", resetLayout);
+  scheduleLayoutRefresh();
+  tryAutoUnlockAudioPlayback();
+  window.addEventListener("resize", () => scheduleLayoutRefresh([0, 80]));
+  window.addEventListener("orientationchange", () => scheduleLayoutRefresh([0, 120, 320]));
+  window.visualViewport?.addEventListener("resize", () => scheduleLayoutRefresh([0, 80, 180]));
+  window.visualViewport?.addEventListener("scroll", () => scheduleLayoutRefresh([0, 80]));
   driftBottleService.refresh({ silent: true }).catch(() => {});
 
   if (isMobileLikeViewport) {
@@ -4591,6 +5191,7 @@ const initFishPond = () => {
         state.mood = clamp(state.mood + 16, 0, 100);
         state.lastFedAt = performance.now();
         state.dialogSilenceUntil = 0;
+        playFishReactionSound("fishHappy", 0.68);
         showFishDialogue(state, fishStates, "justFed", { force: true });
         removeFood(state.foodTarget);
         state.foodTarget = null;
@@ -4698,28 +5299,51 @@ const initFishPond = () => {
       setDriftBottleStatus("投放失败，请检查网络或接口配置。");
     });
   });
+  driftBottleCatchButton.addEventListener("click", () => {
+    driftBottleService.catchBottle().catch(() => {
+      setDriftBottleStatus("捞取失败，请检查网络或接口配置。");
+    });
+  });
   driftBottleTextarea.addEventListener("input", () => {
     driftBottleCount.textContent = `${driftBottleTextarea.value.length}/160`;
-  });
-  mapButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (isMapOpen()) {
-      closeMap();
-      return;
-    }
-    openMap();
   });
   encyclopediaButton.addEventListener("click", (event) => {
     event.stopPropagation();
     openEncyclopedia();
   });
-  bagButton.addEventListener("click", (event) => {
+  bagDrawer.addEventListener("pointerdown", (event) => {
+    const drawerRect = bagDrawer.getBoundingClientRect();
+    const withinToggleBand =
+      event.clientY >= drawerRect.top &&
+      event.clientY <= drawerRect.top + 58;
+    const hitPagingButton = event.target.closest(".bag-drawer__page");
+    const canToggleFromSurface = withinToggleBand && !hitPagingButton;
+    if (!canToggleFromSurface) {
+      return;
+    }
     event.stopPropagation();
-    if (isBagOpen()) {
+    bagHandlePointerId = event.pointerId;
+    bagHandleStartY = event.clientY;
+    bagDrawer.setPointerCapture?.(event.pointerId);
+  });
+  bagDrawer.addEventListener("pointerup", (event) => {
+    if (bagHandlePointerId !== event.pointerId) {
+      return;
+    }
+    const deltaY = event.clientY - bagHandleStartY;
+    bagHandlePointerId = null;
+    if (deltaY <= -18) {
+      openBag();
+      return;
+    }
+    if (deltaY >= 18) {
       closeBag();
       return;
     }
-    openBag();
+    toggleBag();
+  });
+  bagDrawer.addEventListener("pointercancel", () => {
+    bagHandlePointerId = null;
   });
   mapBackdrop?.addEventListener("click", closeMap);
   mapClose?.addEventListener("click", closeMap);
@@ -4745,10 +5369,12 @@ const initFishPond = () => {
   encyclopediaBackdrop?.addEventListener("click", closeEncyclopedia);
   encyclopediaClose?.addEventListener("click", closeEncyclopedia);
   encyclopediaPrev.addEventListener("click", () => {
+    playAudio("encyclopediaPanel", { volume: 0.56 });
     encyclopediaPage -= 1;
     renderEncyclopedia();
   });
   encyclopediaNext.addEventListener("click", () => {
+    playAudio("encyclopediaPanel", { volume: 0.56 });
     encyclopediaPage += 1;
     renderEncyclopedia();
   });
@@ -4812,14 +5438,6 @@ const initFishPond = () => {
     const assetName = triggerNewEntryPreview();
     setDeviceEvent(`已触发测试新图鉴解锁：${resolveFishDetail(assetName).name_zh}`);
   });
-  hudAddFishButton.addEventListener("click", () => {
-    const result = addRandomFishToBagForTest();
-    setDeviceEvent(
-      result.unlockedNewEntry
-        ? `已测试加鱼：${result.detail.name_zh} 入包，并触发新图鉴解锁。`
-        : `已测试加鱼：${result.detail.name_zh} 入包。`
-    );
-  });
   deviceUrlInput.addEventListener("change", updateProtocolPreview);
   deviceUrlInput.addEventListener("input", updateProtocolPreview);
   playerIdInput.addEventListener("change", updateProtocolPreview);
@@ -4830,13 +5448,19 @@ const initFishPond = () => {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       void supabasePlayerService?.refreshPlayerSnapshot({ silent: true, force: true }).catch(() => {});
+      tryAutoUnlockAudioPlayback();
+      scheduleLayoutRefresh([0, 120, 260]);
     }
   });
   window.addEventListener("focus", () => {
     void supabasePlayerService?.refreshPlayerSnapshot({ silent: true, force: true }).catch(() => {});
+    tryAutoUnlockAudioPlayback();
+    scheduleLayoutRefresh([0, 120, 260]);
   });
   window.addEventListener("pageshow", () => {
     void supabasePlayerService?.refreshPlayerSnapshot({ silent: true, force: true }).catch(() => {});
+    tryAutoUnlockAudioPlayback();
+    scheduleLayoutRefresh([0, 120, 260]);
   });
   cloudDeviceIdInput.addEventListener("change", updateProtocolPreview);
   cloudDeviceIdInput.addEventListener("input", updateProtocolPreview);
@@ -4892,6 +5516,19 @@ const initFishPond = () => {
   });
   window.addEventListener("pointermove", moveDrag);
   window.addEventListener("pointerup", finishDrag);
+  window.addEventListener("pointerdown", () => {
+    wakeBagDrawerPeek();
+  });
+  window.addEventListener("online", () => {
+    if (!deviceBridge) {
+      return;
+    }
+    if (deviceBridge.state.status !== "online" && deviceBridge.state.status !== "syncing") {
+      deviceBridge.connect();
+      return;
+    }
+    deviceBridge.boostPolling();
+  });
 
   aquariumArea.addEventListener("click", (event) => {
     if (isBagOpen() || isMapOpen()) {
@@ -4899,7 +5536,7 @@ const initFishPond = () => {
     }
 
     const ignoredTarget = event.target.closest(
-      ".top-progress, .stats-panel, .side-nav, .bottom-decor, .device-bridge, .fishing-rod-button, .drift-bottle-button, .rod-panel, .drift-bottle-modal"
+      ".top-progress, .stats-panel, .encyclopedia-floating-button, .bag-drawer, .bottom-decor, .device-bridge, .fishing-rod-button, .drift-bottle-button, .rod-panel, .drift-bottle-modal"
     );
     if (ignoredTarget) {
       return;
@@ -4915,9 +5552,12 @@ const initFishPond = () => {
     const y = event.clientY - layerRect.top;
 
     if (x >= 0 && x <= layerRect.width && y >= 0 && y <= layerRect.height) {
+      playUiTap();
       createFood(x, y);
     }
   });
+
+  wakeBagDrawerPeek();
 };
 
 if (document.readyState === "loading") {
