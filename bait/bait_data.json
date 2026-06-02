@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Bait",
+    "cost": 120,
+    "desc": "Standard bait. Bites faster.",
+    "desc_zh": "普通鱼饵。咬钩速度加快。",
+    "image_url": "https://stardewvalleywiki.com/mediawiki/images/f/ff/Bait.png",
+    "local_image": "Bait.png"
+  },
+  {
+    "name": "Deluxe Bait",
+    "cost": 200,
+    "desc": "Increases high-value fish rate.",
+    "desc_zh": "高价值鱼概率大幅增加。",
+    "image_url": "https://stardewvalleywiki.com/mediawiki/images/4/43/Deluxe_Bait.png",
+    "local_image": "Deluxe_Bait.png"
+  },
+  {
+    "name": "Wild Bait",
+    "cost": 300,
+    "desc": "Catches 2-5x fish at once.",
+    "desc_zh": "钓到鱼的数量乘以2-5。",
+    "image_url": "https://stardewvalleywiki.com/mediawiki/images/d/da/Wild_Bait.png",
+    "local_image": "Wild_Bait.png"
+  },
+  {
+    "name": "Bubble Gum",
+    "cost": 150,
+    "desc": "Drift bottle rate up.",
+    "desc_zh": "漂流瓶概率增加。",
+    "image_url": "https://stardewvalleywiki.com/mediawiki/images/9/9b/Pink_Bait.png",
+    "local_image": "Bubble_Gum.png"
+  },
+  {
+    "name": "Compass Bait",
+    "cost": 250,
+    "desc": "Glow fish arrows with gyro.",
+    "desc_zh": "陀螺仪箭头指示大鱼位置。",
+    "image_url": "https://stardewvalleywiki.com/mediawiki/images/8/8c/Magnet.png",
+    "local_image": "Compass_Bait.png"
+  },
+  {
+    "name": "Rocket Bait",
+    "cost": 220,
+    "desc": "Casts in km. All areas unlocked.",
+    "desc_zh": "抛线单位变km，极长抛竿。",
+    "image_url": "https://stardewvalleywiki.com/mediawiki/images/9/96/Challenge_Bait.png",
+    "local_image": "Rocket_Bait.png"
+  },
+  {
+    "name": "Easy Bait",
+    "cost": 350,
+    "desc": "Fast bite. Reduced struggle.",
+    "desc_zh": "咬钩更快，挣扎力度大幅减小。",
+    "image_url": "https://stardewvalleywiki.com/mediawiki/images/5/58/Magic_Bait.png",
+    "local_image": "Easy_Bait.png"
+  }
+]
