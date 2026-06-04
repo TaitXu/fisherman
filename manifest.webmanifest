@@ -1,7 +1,7 @@
 {
   "name": "Fisherman Cloud App",
   "short_name": "Fisherman",
-  "start_url": "./index.html?v=20260602-sfx-refresh-01",
+  "start_url": "./index.html?v=20260604-ui-gesture-02",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "background_color": "#c7efff",

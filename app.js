@@ -2223,6 +2223,13 @@ const initFishPond = () => {
   let bagDrawerPeekTimer = null;
   let bagHandlePointerId = null;
   let bagHandleStartY = 0;
+  let bagSwipePointerId = null;
+  let bagSwipeStartX = 0;
+  let bagSwipeStartY = 0;
+  let bagSlotGesture = null;
+  let sceneGesturePointerId = null;
+  let sceneGestureStartX = 0;
+  let sceneGestureStartY = 0;
   let suppressNextInventoryDeltaAnimation = false;
 
   const resolveFishAsset = (assetName) => fishAssetByName.get(normalizeFishAssetName(assetName)) ?? allFishAssets[0];
@@ -4095,9 +4102,6 @@ const initFishPond = () => {
   };
 
   const handleFishClick = (state, timeMs) => {
-    if (isBagOpen()) {
-      return;
-    }
     if (timeMs - state.lastHandledFishClickAt < 120) {
       return;
     }
@@ -4155,6 +4159,8 @@ const initFishPond = () => {
     longPress = {
       state,
       startedAt: performance.now(),
+      startClientX: 0,
+      startClientY: 0,
       completed: false,
       timer: window.setTimeout(() => {
         if (!longPress || longPress.state !== state) {
@@ -4168,6 +4174,20 @@ const initFishPond = () => {
         openFishDetail(state);
       }, LONG_PRESS_DURATION),
     };
+  };
+
+  const startPondFishDrag = (state, event) => {
+    cancelLongPress();
+    startDrag(
+      {
+        asset: state.asset,
+        assetName: state.assetName,
+        source: "pond",
+        state,
+        pointerId: event.pointerId,
+      },
+      event
+    );
   };
 
   const removePondFishRecord = (pondFishId) => {
@@ -4308,7 +4328,74 @@ const initFishPond = () => {
     }
     driftBottleModal.classList.remove("is-open");
     driftBottleModal.setAttribute("aria-hidden", "true");
+    fishingRodButton.disabled = false;
+    fishingRodButton.setAttribute("aria-disabled", "false");
     playPanelSound("driftBottlePanel");
+  };
+
+  const goToPreviousBagPage = () => {
+    if (bagPage <= 0) {
+      return;
+    }
+    bagPage -= 1;
+    renderBag();
+  };
+
+  const goToNextBagPage = () => {
+    const totalPages = Math.max(1, Math.ceil(Object.keys(playerState.bagInventory).length / BAG_PAGE_SIZE));
+    if (bagPage >= totalPages - 1) {
+      return;
+    }
+    bagPage += 1;
+    renderBag();
+  };
+
+  const clearBagSlotGesture = () => {
+    if (bagSlotGesture?.timerId) {
+      window.clearTimeout(bagSlotGesture.timerId);
+    }
+    bagSlotGesture = null;
+  };
+
+  const canStartSceneGesture = (target) => {
+    if (!(target instanceof Element)) {
+      return false;
+    }
+    return !target.closest(
+      ".fish, .bag-drawer, .top-progress, .stats-panel, .encyclopedia-floating-button, .bottom-decor, .device-bridge, .fishing-rod-button, .drift-bottle-button, .rod-panel, .drift-bottle-modal, .fish-detail, .map-modal, .encyclopedia-modal, .sell-layer, .new-entry-modal, .catch-reward-overlay"
+    );
+  };
+
+  const closeAllOverlaysForSceneInteraction = () => {
+    if (sellLayer.classList.contains("is-visible")) {
+      hideSellLayer();
+      return true;
+    }
+    if (isRodPanelOpen()) {
+      closeRodPanel();
+      return true;
+    }
+    if (isDriftBottleOpen()) {
+      closeDriftBottleModal();
+      return true;
+    }
+    if (isMapOpen()) {
+      closeMap();
+      return true;
+    }
+    if (isEncyclopediaOpen()) {
+      closeEncyclopedia();
+      return true;
+    }
+    if (isNewEntryOpen()) {
+      closeNewEntry();
+      return true;
+    }
+    if (detailModal.classList.contains("is-open")) {
+      closeFishDetail();
+      return true;
+    }
+    return false;
   };
 
   const moveDrag = (event) => {
@@ -4321,6 +4408,7 @@ const initFishPond = () => {
   };
 
   const cancelDrag = () => {
+    clearBagSlotGesture();
     activeDrag = null;
     document.body.classList.remove("is-dragging-fish");
     dragGhost.classList.remove("is-visible");
@@ -4332,6 +4420,7 @@ const initFishPond = () => {
     if (dragData.source === "pond" && !isBagOpen()) {
       return;
     }
+    clearBagSlotGesture();
     activeDrag = dragData;
     document.body.classList.add("is-dragging-fish");
     dragGhost.innerHTML = `<img src="${dragData.asset.src}" alt="">`;
@@ -4388,21 +4477,11 @@ const initFishPond = () => {
       event.stopPropagation();
       state.element.setPointerCapture?.(event.pointerId);
 
-      if (isBagOpen()) {
-        startDrag(
-          {
-            asset: state.asset,
-            assetName: state.assetName,
-            source: "pond",
-            state,
-            pointerId: event.pointerId,
-          },
-          event
-        );
-        return;
-      }
-
       startLongPress(state);
+      if (longPress?.state === state) {
+        longPress.startClientX = event.clientX;
+        longPress.startClientY = event.clientY;
+      }
     });
 
     state.element.addEventListener("pointerup", (event) => {
@@ -4415,6 +4494,21 @@ const initFishPond = () => {
     });
 
     state.element.addEventListener("pointermove", (event) => {
+      if (
+        isBagOpen() &&
+        !activeDrag &&
+        longPress &&
+        longPress.state === state &&
+        !longPress.completed
+      ) {
+        const deltaX = event.clientX - longPress.startClientX;
+        const deltaY = event.clientY - longPress.startClientY;
+        const movedEnough = Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8;
+        if (movedEnough) {
+          startPondFishDrag(state, event);
+          return;
+        }
+      }
       if (activeDrag) {
         moveDrag(event);
       }
@@ -4982,6 +5076,8 @@ const initFishPond = () => {
       cancelLongPress();
       driftBottlePage = 0;
       setDriftBottleTab("throw");
+      fishingRodButton.disabled = true;
+      fishingRodButton.setAttribute("aria-disabled", "true");
       driftBottleModal.classList.add("is-open");
       driftBottleModal.setAttribute("aria-hidden", "false");
       if (!wasOpen) {
@@ -5345,11 +5441,47 @@ const initFishPond = () => {
   bagDrawer.addEventListener("pointercancel", () => {
     bagHandlePointerId = null;
   });
+  bagDrawer.addEventListener("pointerdown", (event) => {
+    if (!isBagOpen()) {
+      return;
+    }
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+    if (event.target.closest(".bag-slot, .bag-drawer__page")) {
+      return;
+    }
+    bagSwipePointerId = event.pointerId;
+    bagSwipeStartX = event.clientX;
+    bagSwipeStartY = event.clientY;
+  });
+  bagDrawer.addEventListener("pointerup", (event) => {
+    if (bagSwipePointerId !== event.pointerId) {
+      return;
+    }
+    const deltaX = event.clientX - bagSwipeStartX;
+    const deltaY = event.clientY - bagSwipeStartY;
+    bagSwipePointerId = null;
+    if (Math.abs(deltaX) < 32 || Math.abs(deltaX) <= Math.abs(deltaY)) {
+      return;
+    }
+    if (deltaX <= -32) {
+      goToNextBagPage();
+      return;
+    }
+    goToPreviousBagPage();
+  });
+  bagDrawer.addEventListener("pointercancel", () => {
+    bagSwipePointerId = null;
+  });
   mapBackdrop?.addEventListener("click", closeMap);
   mapClose?.addEventListener("click", closeMap);
   newEntryBackdrop?.addEventListener("click", closeNewEntry);
   fishingRodButton.addEventListener("click", (event) => {
     event.stopPropagation();
+    if (isDriftBottleOpen() || fishingRodButton.disabled) {
+      return;
+    }
     toggleRodPanel();
   });
   rodPanelBackdrop?.addEventListener("click", closeRodPanel);
@@ -5387,14 +5519,8 @@ const initFishPond = () => {
     const entry = encyclopediaEntries[Number(entryButton.dataset.entryIndex)];
     setEncyclopediaInfo(entry, collectedFish.has(entry.assetName));
   });
-  bagPrev.addEventListener("click", () => {
-    bagPage -= 1;
-    renderBag();
-  });
-  bagNext.addEventListener("click", () => {
-    bagPage += 1;
-    renderBag();
-  });
+  bagPrev.addEventListener("click", goToPreviousBagPage);
+  bagNext.addEventListener("click", goToNextBagPage);
   bagSlots.addEventListener("pointerdown", (event) => {
     const slot = event.target.closest(".bag-slot");
     if (!slot) {
@@ -5407,11 +5533,76 @@ const initFishPond = () => {
       return;
     }
     slot.setPointerCapture?.(event.pointerId);
-    startDrag({ asset: resolveFishAsset(assetName), assetName, source: "bag", pointerId: event.pointerId }, event);
+    clearBagSlotGesture();
+    bagSlotGesture = {
+      pointerId: event.pointerId,
+      slot,
+      assetName,
+      startX: event.clientX,
+      startY: event.clientY,
+      startedAt: performance.now(),
+      dragUnlocked: false,
+      timerId: window.setTimeout(() => {
+        if (!bagSlotGesture || bagSlotGesture.pointerId !== event.pointerId) {
+          return;
+        }
+        bagSlotGesture.dragUnlocked = true;
+      }, 60),
+    };
   });
-  bagSlots.addEventListener("pointermove", moveDrag);
-  bagSlots.addEventListener("pointerup", finishDrag);
-  bagSlots.addEventListener("pointercancel", cancelDrag);
+  bagSlots.addEventListener("pointermove", (event) => {
+    if (activeDrag) {
+      moveDrag(event);
+      return;
+    }
+    if (!bagSlotGesture || bagSlotGesture.pointerId !== event.pointerId) {
+      return;
+    }
+    const deltaX = event.clientX - bagSlotGesture.startX;
+    const deltaY = event.clientY - bagSlotGesture.startY;
+    const absX = Math.abs(deltaX);
+    const absY = Math.abs(deltaY);
+    const elapsed = performance.now() - bagSlotGesture.startedAt;
+
+    if (!bagSlotGesture.dragUnlocked && elapsed <= 90 && absX >= 28 && absX > absY) {
+      if (deltaX <= 0) {
+        goToNextBagPage();
+      } else {
+        goToPreviousBagPage();
+      }
+      clearBagSlotGesture();
+      return;
+    }
+
+    if ((bagSlotGesture.dragUnlocked || elapsed >= 60) && (absX >= 10 || absY >= 10)) {
+      startDrag(
+        {
+          asset: resolveFishAsset(bagSlotGesture.assetName),
+          assetName: bagSlotGesture.assetName,
+          source: "bag",
+          pointerId: event.pointerId,
+        },
+        event
+      );
+    }
+  });
+  bagSlots.addEventListener("pointerup", (event) => {
+    if (activeDrag) {
+      finishDrag(event);
+      return;
+    }
+    if (bagSlotGesture?.pointerId === event.pointerId) {
+      clearBagSlotGesture();
+    }
+  });
+  bagSlots.addEventListener("pointercancel", (event) => {
+    if (activeDrag) {
+      cancelDrag();
+    }
+    if (bagSlotGesture?.pointerId === event.pointerId) {
+      clearBagSlotGesture();
+    }
+  });
   sellButton.addEventListener("click", (event) => {
     event.stopPropagation();
     sellSelectedFish();
@@ -5519,6 +5710,49 @@ const initFishPond = () => {
   window.addEventListener("pointerdown", () => {
     wakeBagDrawerPeek();
   });
+  window.addEventListener("pointerdown", (event) => {
+    if (!canStartSceneGesture(event.target)) {
+      sceneGesturePointerId = null;
+      return;
+    }
+    sceneGesturePointerId = event.pointerId;
+    sceneGestureStartX = event.clientX;
+    sceneGestureStartY = event.clientY;
+  });
+  window.addEventListener("pointerup", (event) => {
+    if (sceneGesturePointerId !== event.pointerId) {
+      return;
+    }
+    const deltaX = event.clientX - sceneGestureStartX;
+    const deltaY = event.clientY - sceneGestureStartY;
+    sceneGesturePointerId = null;
+    if (Math.abs(deltaY) >= 30 && Math.abs(deltaY) > Math.abs(deltaX)) {
+      if (deltaY <= -30) {
+        openBag();
+        return;
+      }
+      if (deltaY >= 30) {
+        closeBag();
+        return;
+      }
+    }
+    if (Math.abs(deltaX) > 12 || Math.abs(deltaY) > 12) {
+      return;
+    }
+    if (closeAllOverlaysForSceneInteraction()) {
+      return;
+    }
+    const layerRect = fishLayer.getBoundingClientRect();
+    const x = event.clientX - layerRect.left;
+    const y = event.clientY - layerRect.top;
+    if (x >= 0 && x <= layerRect.width && y >= 0 && y <= layerRect.height) {
+      playUiTap();
+      createFood(x, y);
+    }
+  });
+  window.addEventListener("pointercancel", () => {
+    sceneGesturePointerId = null;
+  });
   window.addEventListener("online", () => {
     if (!deviceBridge) {
       return;
@@ -5531,7 +5765,7 @@ const initFishPond = () => {
   });
 
   aquariumArea.addEventListener("click", (event) => {
-    if (isBagOpen() || isMapOpen()) {
+    if (isMapOpen()) {
       return;
     }
 
@@ -5542,18 +5776,8 @@ const initFishPond = () => {
       return;
     }
 
-    if (sellLayer.classList.contains("is-visible")) {
-      hideSellLayer();
+    if (closeAllOverlaysForSceneInteraction()) {
       return;
-    }
-
-    const layerRect = fishLayer.getBoundingClientRect();
-    const x = event.clientX - layerRect.left;
-    const y = event.clientY - layerRect.top;
-
-    if (x >= 0 && x <= layerRect.width && y >= 0 && y <= layerRect.height) {
-      playUiTap();
-      createFood(x, y);
     }
   });
 
