@@ -1,13 +1,13 @@
-const CACHE_NAME = "fisherman-cloud-app-v25";
+const CACHE_NAME = "fisherman-cloud-app-v27";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./index.html?v=20260602-sfx-refresh-01",
-  "./styles.css?v=20260602-sfx-refresh-01",
-  "./app.js?v=20260602-sfx-refresh-01",
-  "./manifest.webmanifest?v=20260602-sfx-refresh-01",
+  "./index.html?v=20260604-ui-gesture-02",
+  "./styles.css?v=20260604-ui-gesture-02",
+  "./app.js?v=20260604-ui-gesture-02",
+  "./manifest.webmanifest?v=20260604-ui-gesture-02",
   "./ui-assets/encyclopedia/icon-encyclopedia-book.png",
-  "./ui-assets/encyclopedia/icon-encyclopedia-book.png?v=20260602-sfx-refresh-01",
+  "./ui-assets/encyclopedia/icon-encyclopedia-book.png?v=20260604-ui-gesture-02",
   "./ui-assets/home/home-background-top.png",
   "./ui-assets/home/home-background-bottom.png",
 ];
